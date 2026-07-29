@@ -1,0 +1,92 @@
+[
+  {
+    "id": "rice",
+    "slug": "rice",
+    "name": "Rice",
+    "description": "Long-grain 1121, 1718 and 1509 basmati in steam, sella and golden sella, plus non-basmati and parboiled varieties — milled, sortex-cleaned and export-graded.",
+    "image": "/images/categories/rice.webp",
+    "count": 10,
+    "icon": "Wheat"
+  },
+  {
+    "id": "indian-spices",
+    "slug": "indian-spices",
+    "name": "Indian Spices",
+    "description": "Whole and ground spices — cumin, coriander, fennel, fenugreek, ajwain, turmeric and dry red chilli — rich in aroma, colour and flavour.",
+    "image": "/images/categories/indian-spices.webp",
+    "count": 9,
+    "icon": "Flame"
+  },
+  {
+    "id": "pulses",
+    "slug": "pulses",
+    "name": "Pulses",
+    "description": "A complete range of dals and whole pulses — toor, chana, urad, moong, masoor, rajma, chickpeas and more — cleaned, graded and protein-rich.",
+    "image": "/images/categories/pulses.webp",
+    "count": 19,
+    "icon": "Bean"
+  },
+  {
+    "id": "grain-flour",
+    "slug": "grain-flour",
+    "name": "Grain & Flour",
+    "description": "Wheat, maize, sorghum and millets alongside wheat flour, maida, multigrain atta, rice flour and corn flour for milling and retail markets.",
+    "image": "/images/categories/grain-flour.webp",
+    "count": 9,
+    "icon": "Croissant"
+  },
+  {
+    "id": "oil-seeds",
+    "slug": "oil-seeds",
+    "name": "Oil Seeds",
+    "description": "Natural and hulled sesame, black sesame, mustard, flax and a full range of export-grade peanuts — bold, java, blanched and TJ.",
+    "image": "/images/categories/oil-seeds.webp",
+    "count": 9,
+    "icon": "Sprout"
+  },
+  {
+    "id": "fresh-mango",
+    "slug": "fresh-mango",
+    "name": "Fresh Mango",
+    "description": "India's finest seasonal mangoes — Kesar, Alphonso, Totapuri, Dasheri, Langda, Chaunsa and more — air-freighted at peak ripeness.",
+    "image": "/images/categories/fresh-mango.webp",
+    "count": 11,
+    "icon": "Citrus"
+  },
+  {
+    "id": "fresh-fruit",
+    "slug": "fresh-fruit",
+    "name": "Fresh Fruit",
+    "description": "Guava, sapota, custard apple, dates, wood apple and other traditional Indian fruits, handpicked and packed for export freshness.",
+    "image": "/images/categories/fresh-fruit.webp",
+    "count": 11,
+    "icon": "Apple"
+  },
+  {
+    "id": "fresh-vegetable",
+    "slug": "fresh-vegetable",
+    "name": "Fresh Vegetable",
+    "description": "Okra, bottle gourd, brinjal, drumstick, parwal, carrot, colocasia and regional specialities, sourced fresh and export-packed.",
+    "image": "/images/categories/fresh-vegetable.webp",
+    "count": 12,
+    "icon": "Carrot"
+  },
+  {
+    "id": "pujapo-temple-item",
+    "slug": "pujapo-temple-item",
+    "name": "Pujapo (Temple Items)",
+    "description": "Marigold garlands and flowers, jasmine, lotus, coconut, durva grass and turmeric leaves for temples, festivals and the diaspora market.",
+    "image": "/images/categories/pujapo-temple-item.webp",
+    "count": 9,
+    "icon": "Flower2"
+  },
+  {
+    "id": "fmcg-groceries",
+    "slug": "fmcg-groceries",
+    "name": "FMCG & Groceries",
+    "description": "Branded atta and rice, snacks, beverages, pickles, chutneys, instant foods and cosmetics — mix-container ready from a 3,000+ SKU catalogue.",
+    "image": "/images/categories/fmcg-groceries.webp",
+    "count": 7,
+    "icon": "ShoppingBasket"
+  }
+]

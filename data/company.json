@@ -1,0 +1,130 @@
+{
+  "name": "Harikrushna Exports",
+  "legalName": "Harikrushna Exports",
+  "tagline": "Premium Indian agricultural products, exported to the world",
+  "motto": "The Quality We Trust",
+  "founder": "Sandip Parmar",
+  "established": "2021",
+  "metaDescription": "Harikrushna Exports is a Gujarat-based exporter of premium Indian rice, spices, pulses, oil seeds, grains & flour, FMCG groceries, fresh mangoes, fruits and vegetables. APEDA, FSSAI & Spices Board certified, serving importers, distributors and retail chains worldwide.",
+  "keywords": [
+    "agricultural exporter India",
+    "Indian spices exporter",
+    "basmati rice exporter",
+    "pulses exporter",
+    "fresh mango exporter",
+    "oil seeds exporter",
+    "FMCG grocery exporter",
+    "Gujarat exporter",
+    "APEDA certified exporter",
+    "Harikrushna Exports"
+  ],
+  "about": {
+    "intro": "Founded by Mr. Sandip Parmar in Halvad, Gujarat, Harikrushna Exports is a trusted supplier and exporter of premium Indian agricultural products — connecting the country's finest farms and manufacturers with buyers around the world.",
+    "mission": "To deliver genuine value to every customer, grow profitably and establish leadership in our core markets — while continually diversifying our range, strengthening our brand and expanding into new markets across the globe.",
+    "vision": "The Quality We Trust — to provide the finest quality products at the most competitive prices, with the goal of building a healthier nation and a healthier world.",
+    "story": [
+      "Harikrushna Exports was founded in the heart of Gujarat by Mr. Sandip Parmar, an established leader in the import–export trade, with a single motive: to offer the very best of Indian agriculture to the global market.",
+      "From grains, flour and rice to Indian spices, oil seeds, pulses and FMCG groceries — and on to fresh mangoes, fruits and vegetables — the company has built a diverse portfolio of more than 100 products across ten categories.",
+      "Every shipment is guided by the principles of integrity, transparency and an uncompromising commitment to quality, backed by long-standing relationships with farmers, manufacturers and clients.",
+      "Recognised with registrations and certifications from APEDA, FSSAI, the Spices Board and the Tea Board of India, Harikrushna Exports continues to grow as a dependable partner for importers, distributors and retail chains worldwide."
+    ]
+  },
+  "contact": {
+    "email": "info@harikrushnaexports.com",
+    "salesEmail": "info@harikrushnaexports.com",
+    "phone": "+91 94093 26198",
+    "phoneAlt": "+91 76001 91905",
+    "whatsapp": "919409326198",
+    "address": "Plot No. 2, Gomti Industrial Park, Halvad–Morbi Highway",
+    "city": "Halvad, Gujarat 363330",
+    "country": "India",
+    "mapUrl": "https://maps.app.goo.gl/nCV5DqdopgDujuDv7",
+    "mapEmbed": "https://maps.google.com/maps?q=Gomti%20Industrial%20Park%2C%20Halvad-Morbi%20Highway%2C%20Halvad%2C%20Gujarat%20363330&t=&z=12&ie=UTF8&iwloc=&output=embed",
+    "hours": [
+      { "day": "Monday – Saturday", "time": "9:30 AM – 7:00 PM IST" },
+      { "day": "Sunday", "time": "Closed" }
+    ]
+  },
+  "social": {
+    "linkedin": "https://www.linkedin.com/company/80949807/",
+    "twitter": "https://twitter.com/harikrushna_e",
+    "facebook": "https://www.facebook.com/Harikrushna-Exports-110567364813469",
+    "instagram": "https://www.instagram.com/harikrushna.exports/"
+  },
+  "stats": [
+    { "id": "products", "value": 106, "suffix": "+", "label": "Export Products", "icon": "Boxes" },
+    { "id": "categories", "value": 10, "suffix": "", "label": "Product Categories", "icon": "LayoutGrid" },
+    { "id": "skus", "value": 3000, "suffix": "+", "label": "Grocery SKUs Sourced", "icon": "Container" },
+    { "id": "certifications", "value": 9, "suffix": "", "label": "Trade Certifications", "icon": "BadgeCheck" }
+  ],
+  "values": [
+    {
+      "id": "integrity",
+      "title": "Integrity & Trust",
+      "description": "Honest, dependable dealing on every order — the foundation of the long-term relationships we build with buyers and growers alike.",
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "quality",
+      "title": "Uncompromising Quality",
+      "description": "\"The Quality We Trust\" is more than a motto — every consignment is selected, graded and checked to meet demanding international standards.",
+      "icon": "BadgeCheck"
+    },
+    {
+      "id": "transparency",
+      "title": "Transparency",
+      "description": "Clear specifications, fair pricing and open communication from first inquiry to final delivery, with no surprises along the way.",
+      "icon": "Handshake"
+    },
+    {
+      "id": "sustainability",
+      "title": "Environment & Community",
+      "description": "An environment-friendly outlook and genuine compassion for our people, our farmers and the planet guide how we work.",
+      "icon": "Sprout"
+    }
+  ],
+  "milestones": [
+    { "year": "2021", "title": "Founded in Gujarat", "description": "Harikrushna Exports is established in Halvad by Sandip Parmar, securing IEC and APEDA registration to begin exporting Indian agricultural produce." },
+    { "year": "2022", "title": "Portfolio Expansion", "description": "The range broadens across rice, Indian spices, pulses, oil seeds, grains, flours and FMCG groceries for global buyers." },
+    { "year": "2023", "title": "Fresh Produce & Air Cargo", "description": "Fresh mangoes, fruits and vegetables are added, supported by dedicated air-cargo capability for perishables." },
+    { "year": "2024", "title": "Certified for Growth", "description": "FSSAI, MSME (Udyam), Tea Board and Spices Board certifications are secured, alongside a Dun & Bradstreet business listing." },
+    { "year": "2025", "title": "100+ Products, Global Reach", "description": "The catalogue crosses 100 products across ten categories, serving importers, distributors and retail chains worldwide." }
+  ],
+  "team": [
+    {
+      "name": "Sandip Parmar",
+      "role": "Founder & Managing Director",
+      "image": "",
+      "bio": "An established import–export leader who founded Harikrushna Exports to bring the best of Indian agriculture to the world, built on quality, integrity and lasting partnerships."
+    }
+  ],
+  "services": [
+    { "id": "mix-container", "title": "Mix Grocery Containers", "description": "Consolidate from a catalogue of 3,000+ branded groceries, foods, cosmetics and kitchenware into a single, efficiently-loaded container.", "icon": "Boxes" },
+    { "id": "bulk-container", "title": "Bulk Containers", "description": "Full-container loads of pulses, spices, flours, purées and bakery products with customised packaging and competitive pricing.", "icon": "Container" },
+    { "id": "air-cargo", "title": "Air Cargo", "description": "Express air freight for fresh mangoes, fruits, vegetables and other perishables, with flexible order sizes.", "icon": "Plane" },
+    { "id": "private-label", "title": "Private Labelling & Branding", "description": "End-to-end private label from 50g to 20kg — including logo design, formulation and packaging support.", "icon": "Package" },
+    { "id": "quality-check", "title": "Quality Verification", "description": "Independent quality checks and consolidation of consignments from multiple Indian suppliers before dispatch.", "icon": "Microscope" },
+    { "id": "distribution", "title": "Distribution Partnerships", "description": "Official distribution rights for established and emerging Indian brands, with logistics and legal support.", "icon": "Handshake" }
+  ],
+  "certifications": [
+    "APEDA",
+    "FSSAI",
+    "IEC · DGFT",
+    "Spices Board of India",
+    "Tea Board of India",
+    "Tobacco Board",
+    "MSME · Udyam",
+    "GST Registered",
+    "Dun & Bradstreet"
+  ],
+  "clients": [
+    "APEDA Registered",
+    "FSSAI Licensed",
+    "IEC · DGFT",
+    "Spices Board of India",
+    "Tea Board of India",
+    "MSME · Udyam",
+    "Dun & Bradstreet",
+    "GST Registered"
+  ]
+}

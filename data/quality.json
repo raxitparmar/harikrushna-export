@@ -1,0 +1,44 @@
+{
+  "pillars": [
+    {
+      "id": "sourcing",
+      "title": "Trusted Sourcing",
+      "description": "Sourced directly from vetted farmers and manufacturers across India for consistent, traceable quality at the origin.",
+      "icon": "Sprout"
+    },
+    {
+      "id": "grading",
+      "title": "Grading & Cleaning",
+      "description": "Machine cleaning, sortex colour-sorting and precise grading to each buyer's specification before packing.",
+      "icon": "Layers"
+    },
+    {
+      "id": "verification",
+      "title": "Independent Verification",
+      "description": "Every consignment is quality-checked and verified before dispatch — the promise behind \"The Quality We Trust\".",
+      "icon": "Microscope"
+    },
+    {
+      "id": "standards",
+      "title": "Certified Standards",
+      "description": "Operations aligned to APEDA, FSSAI and Spices Board requirements, backed by nine trade certifications.",
+      "icon": "BadgeCheck"
+    }
+  ],
+  "labChecks": [
+    "Moisture content analysis",
+    "Purity & admixture check",
+    "Foreign matter removal",
+    "Grain size & grading",
+    "Colour sorting (sortex)",
+    "Freshness & cold-chain (perishables)",
+    "Packaging & seal integrity",
+    "Batch labelling & traceability"
+  ],
+  "commitments": [
+    { "value": "100%", "label": "Consignments verified before dispatch" },
+    { "value": "9", "label": "Trade certifications & registrations" },
+    { "value": "3-stage", "label": "Checks at sourcing, processing & packing" },
+    { "value": "Farm-direct", "label": "Sourcing from trusted growers & makers" }
+  ]
+}

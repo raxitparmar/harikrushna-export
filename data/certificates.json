@@ -1,0 +1,74 @@
+[
+  {
+    "id": "apeda",
+    "title": "APEDA Registration",
+    "issuer": "Agricultural & Processed Food Products Export Development Authority",
+    "description": "Registration-cum-Membership Certificate authorising the export of scheduled agricultural and processed food products from India.",
+    "image": "/images/certificates/apeda.webp",
+    "year": "2021"
+  },
+  {
+    "id": "fssai",
+    "title": "FSSAI License",
+    "issuer": "Food Safety and Standards Authority of India",
+    "description": "Food business licence confirming compliance with India's food safety and hygiene standards across handling and packaging.",
+    "image": "/images/certificates/fssai.webp",
+    "year": "2024"
+  },
+  {
+    "id": "spice-board",
+    "title": "Spices Board RCMC",
+    "issuer": "Spices Board of India, Ministry of Commerce",
+    "description": "Registration-cum-Membership Certificate for the export of Indian spices and spice products. Valid through 16.07.2027.",
+    "image": "/images/certificates/spice-board.webp",
+    "year": "2024"
+  },
+  {
+    "id": "iec",
+    "title": "Import Export Code (IEC)",
+    "issuer": "Directorate General of Foreign Trade (DGFT)",
+    "description": "The mandatory ten-digit code that authorises Harikrushna Exports to conduct import and export business from India.",
+    "image": "/images/certificates/iec.webp",
+    "year": "2021"
+  },
+  {
+    "id": "tea-board",
+    "title": "Tea Board Registration",
+    "issuer": "Tea Board of India, Ministry of Commerce",
+    "description": "Registration authorising participation in the export and trade of tea and allied products.",
+    "image": "/images/certificates/tea-board.webp",
+    "year": "2024"
+  },
+  {
+    "id": "msme",
+    "title": "MSME · Udyam Registration",
+    "issuer": "Ministry of Micro, Small & Medium Enterprises",
+    "description": "Government of India recognition as a registered micro, small and medium enterprise.",
+    "image": "/images/certificates/msme.webp",
+    "year": "2024"
+  },
+  {
+    "id": "gst",
+    "title": "GST Registration",
+    "issuer": "Goods and Services Tax Department, Government of India",
+    "description": "Certificate of registration under the Goods and Services Tax Act, confirming a compliant, tax-registered business.",
+    "image": "/images/certificates/gst.webp",
+    "year": "2021"
+  },
+  {
+    "id": "tobacco-board",
+    "title": "Tobacco Board Registration",
+    "issuer": "Tobacco Board of India, Ministry of Commerce",
+    "description": "Registration for authorised dealing in tobacco and related export activity.",
+    "image": "/images/certificates/tobacco-board.webp",
+    "year": "2024"
+  },
+  {
+    "id": "dun-bradstreet",
+    "title": "Dun & Bradstreet Listing",
+    "issuer": "Dun & Bradstreet",
+    "description": "An independent D-U-N-S business listing that verifies the identity and credibility of Harikrushna Exports for global buyers.",
+    "image": "/images/certificates/dun-bradstreet.webp",
+    "year": "2024"
+  }
+]

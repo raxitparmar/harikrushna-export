@@ -1,0 +1,226 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 152 24% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 152 24% 13%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 152 24% 13%;
+
+    --primary: 146 62% 19%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 140 30% 96%;
+    --secondary-foreground: 146 62% 19%;
+
+    --muted: 140 24% 96%;
+    --muted-foreground: 150 10% 40%;
+
+    --accent: 32 100% 95%;
+    --accent-foreground: 22 82% 34%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 145 20% 89%;
+    --input: 145 20% 89%;
+    --ring: 150 66% 30%;
+
+    /* Brand — inspired by the Harikrushna Exports logo (forest green + saffron orange) */
+    --navy: 146 62% 18%; /* deep forest green (primary/dark) */
+    --navy-foreground: 0 0% 100%;
+    --ocean: 150 66% 30%; /* vibrant green (interactive/links) */
+    --emerald: 27 92% 50%; /* saffron orange (accent/pop) */
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 155 32% 6%;
+    --foreground: 140 22% 92%;
+
+    --card: 152 26% 9%;
+    --card-foreground: 140 22% 92%;
+
+    --popover: 153 28% 8%;
+    --popover-foreground: 140 22% 92%;
+
+    --primary: 142 48% 55%;
+    --primary-foreground: 155 32% 7%;
+
+    --secondary: 150 18% 15%;
+    --secondary-foreground: 140 22% 92%;
+
+    --muted: 150 16% 14%;
+    --muted-foreground: 145 12% 62%;
+
+    --accent: 26 55% 18%;
+    --accent-foreground: 30 92% 68%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 16% 19%;
+    --input: 150 16% 21%;
+    --ring: 142 52% 50%;
+
+    --navy: 142 46% 52%; /* light green (primary on dark) */
+    --navy-foreground: 155 32% 7%;
+    --ocean: 148 58% 52%; /* bright green (interactive on dark) */
+    --emerald: 30 92% 58%; /* orange (accent on dark) */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: normal;
+  }
+
+  ::selection {
+    background: hsl(var(--ocean) / 0.18);
+    color: hsl(var(--primary));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.28);
+    border-radius: 999px;
+    border: 3px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.45);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-wide {
+    @apply mx-auto w-full max-w-8xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-14 md:py-16;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ocean-600 dark:text-ocean-300;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-br from-navy-800 via-ocean-700 to-emerald-600 bg-clip-text text-transparent dark:from-white dark:via-ocean-200 dark:to-emerald-300;
+  }
+
+  .glass {
+    @apply bg-background/70 backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full;
+  }
+}
+
+@layer utilities {
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+  }
+
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent);
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
+  }
+
+  .mask-fade-y {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 14%,
+      black 84%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 14%,
+      black 84%,
+      transparent
+    );
+  }
+
+  .mask-fade-l {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 48%);
+    mask-image: linear-gradient(to right, transparent, black 48%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

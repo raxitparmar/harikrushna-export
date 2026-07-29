@@ -1,0 +1,13 @@
+[
+  { "slug": "apeda", "name": "APEDA", "image": "/images/authorities/apeda.webp", "width": 318, "height": 240 },
+  { "slug": "spices-board", "name": "Spices Board of India", "image": "/images/authorities/spices-board.webp", "width": 240, "height": 240 },
+  { "slug": "fssai", "name": "FSSAI", "image": "/images/authorities/fssai.webp", "width": 515, "height": 240 },
+  { "slug": "tea-board", "name": "Tea Board of India", "image": "/images/authorities/tea-board.webp", "width": 239, "height": 240 },
+  { "slug": "tobacco-board", "name": "Tobacco Board of India", "image": "/images/authorities/tobacco-board.webp", "width": 240, "height": 240 },
+  { "slug": "iopepc", "name": "IOPEPC", "image": "/images/authorities/iopepc.webp", "width": 236, "height": 240 },
+  { "slug": "ecgc", "name": "ECGC", "image": "/images/authorities/ecgc.webp", "width": 211, "height": 240 },
+  { "slug": "msme", "name": "MSME · Udyam", "image": "/images/authorities/msme.webp", "width": 240, "height": 240 },
+  { "slug": "gcci", "name": "Gujarat Chamber of Commerce & Industry", "image": "/images/authorities/gcci.webp", "width": 241, "height": 240 },
+  { "slug": "fda", "name": "U.S. Food & Drug Administration", "image": "/images/authorities/fda.webp", "width": 364, "height": 240 },
+  { "slug": "dun-bradstreet", "name": "Dun & Bradstreet", "image": "/images/authorities/dun-bradstreet.webp", "width": 240, "height": 240 }
+]

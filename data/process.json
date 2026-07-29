@@ -1,0 +1,10 @@
+[
+  { "step": 1, "title": "Inquiry", "description": "Share your product, quantity and destination port. Our trade desk responds within one business day with availability and next steps.", "icon": "MessageSquare", "duration": "Day 1" },
+  { "step": 2, "title": "Quotation", "description": "You receive a detailed quotation with specifications, Incoterms, packaging options and transparent, competitive pricing.", "icon": "FileText", "duration": "Day 1–2" },
+  { "step": 3, "title": "Order Confirmation", "description": "Terms, samples and payment method are agreed and your order is confirmed — bulk container, mix grocery container or air cargo.", "icon": "ClipboardCheck", "duration": "Day 2–4" },
+  { "step": 4, "title": "Sourcing & Production", "description": "We procure directly from trusted farmers and manufacturers, then clean, grade and prepare your consignment to specification.", "icon": "Factory", "duration": "Day 4–10" },
+  { "step": 5, "title": "Packaging & Labelling", "description": "Goods are packed in your chosen format — bulk bags, retail packs or private label — with batch coding for full traceability.", "icon": "Package", "duration": "Day 10–12" },
+  { "step": 6, "title": "Quality Verification", "description": "Every consignment is independently checked and verified against the agreed specification before it is cleared for shipment.", "icon": "ShieldCheck", "duration": "Day 12–13" },
+  { "step": 7, "title": "Shipment", "description": "We handle container stuffing or air-cargo booking, export documentation and customs clearance for a smooth, on-time dispatch.", "icon": "Ship", "duration": "Day 13–16" },
+  { "step": 8, "title": "Delivery", "description": "Your shipment reaches its destination with complete documentation and dedicated after-sales support from our export desk.", "icon": "MapPin", "duration": "Transit" }
+]

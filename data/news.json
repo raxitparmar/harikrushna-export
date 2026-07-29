@@ -1,0 +1,42 @@
+[
+  {
+    "id": "n1",
+    "slug": "gateway-to-premium-fmcg-products-and-authentic-indian-flavors",
+    "title": "Your Gateway to Premium FMCG Products and Authentic Indian Flavours",
+    "excerpt": "A look at our growing selection of branded FMCG groceries and authentic Indian foods — and how mix-container sourcing brings them together in a single shipment.",
+    "category": "Company News",
+    "date": "2024-10-14",
+    "readTime": "4 min read",
+    "image": "/images/categories/fmcg-groceries.webp"
+  },
+  {
+    "id": "n2",
+    "slug": "feeding-the-world-role-of-harikrushna-in-agricultural-export",
+    "title": "Feeding the World: Our Role in Agricultural Product Export",
+    "excerpt": "India's agricultural heritage meets global demand — how Harikrushna Exports delivers quality produce responsibly to markets around the world.",
+    "category": "Market Insights",
+    "date": "2023-03-29",
+    "readTime": "5 min read",
+    "image": "/images/categories/grain-flour.webp"
+  },
+  {
+    "id": "n3",
+    "slug": "cumin-seed-exports-delivering-high-quality-spice-worldwide",
+    "title": "Cumin Seed Exports: Delivering High-Quality Spice Worldwide",
+    "excerpt": "Inside our cumin seed operation — sourcing, cleaning and grading premium Indian jeera for spice importers across the globe.",
+    "category": "Quality",
+    "date": "2023-03-16",
+    "readTime": "4 min read",
+    "image": "/images/products/cumin-seeds.webp"
+  },
+  {
+    "id": "n4",
+    "slug": "your-one-stop-shop-for-the-best-parboiled-rice",
+    "title": "Your One-Stop Shop for the Best Parboiled Rice",
+    "excerpt": "What makes parboiled rice special, and how we supply consistent, export-grade quality for retail, institutional and wholesale buyers.",
+    "category": "Products",
+    "date": "2023-03-04",
+    "readTime": "3 min read",
+    "image": "/images/categories/rice.webp"
+  }
+]
