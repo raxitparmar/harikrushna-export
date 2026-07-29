@@ -4,6 +4,9 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
+    // Cloudflare Workers can't run Next's default (sharp) image optimizer.
+    // Our images are already optimized (WebP / sized Unsplash URLs), so serve as-is.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
@@ -22,3 +25,7 @@ const nextConfig = {
 };
 
 export default nextConfig;
+
+// Enables Cloudflare bindings during local `next dev`. No-op in production builds.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();
