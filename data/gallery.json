@@ -1,16 +1,8 @@
 [
-  { "id": "g1", "src": "/images/products/kesar-mango.webp", "alt": "Fresh Kesar mangoes graded for export", "category": "Mango", "span": "tall" },
-  { "id": "g2", "src": "/images/products/1121-golden-sella-basmati-rice.webp", "alt": "1121 Golden Sella basmati rice", "category": "Rice", "span": "wide" },
-  { "id": "g3", "src": "/images/products/turmeric-finger.webp", "alt": "Whole turmeric fingers", "category": "Spices", "span": "normal" },
-  { "id": "g4", "src": "/images/products/dry-red-chilli.webp", "alt": "Dried red chillies for spice export", "category": "Spices", "span": "tall" },
-  { "id": "g5", "src": "/images/products/white-chickpeas-kabuli-chana.webp", "alt": "White Kabuli chickpeas", "category": "Pulses", "span": "normal" },
-  { "id": "g6", "src": "/images/products/alphonso-mango.webp", "alt": "Alphonso mangoes, the king of mangoes", "category": "Mango", "span": "normal" },
-  { "id": "g7", "src": "/images/products/cumin-seeds.webp", "alt": "Premium cumin seeds", "category": "Spices", "span": "normal" },
-  { "id": "g8", "src": "/images/products/marigold-mala.webp", "alt": "Marigold garland for temple and festival use", "category": "Temple Items", "span": "tall" },
-  { "id": "g9", "src": "/images/products/toor-dal.webp", "alt": "Toor dal split pigeon peas", "category": "Pulses", "span": "normal" },
-  { "id": "g10", "src": "/images/products/lady-finger-okra.webp", "alt": "Fresh lady finger okra for export", "category": "Fresh Produce", "span": "wide" },
-  { "id": "g11", "src": "/images/products/natural-sesame-seeds.webp", "alt": "Natural white sesame seeds", "category": "Oil Seeds", "span": "normal" },
-  { "id": "g12", "src": "/images/products/coconut.webp", "alt": "Coconuts for temple and grocery export", "category": "Temple Items", "span": "normal" },
-  { "id": "g13", "src": "/images/products/green-moong-dal.webp", "alt": "Green moong dal", "category": "Pulses", "span": "normal" },
-  { "id": "g14", "src": "/images/products/totapuri-mango.webp", "alt": "Totapuri mangoes for pulp and export", "category": "Mango", "span": "wide" }
+  { "id": "g1", "src": "/images/gallery/gallery-1.webp", "alt": "Export shipping container loaded and ready for dispatch at the depot", "category": "Shipments", "span": "wide" },
+  { "id": "g2", "src": "/images/gallery/gallery-3.webp", "alt": "Grocery and FMCG cargo packed inside an export container", "category": "Shipments", "span": "tall" },
+  { "id": "g3", "src": "/images/gallery/gallery-2.webp", "alt": "Consignment being stuffed into an export container", "category": "Shipments", "span": "normal" },
+  { "id": "g4", "src": "/images/gallery/gallery-5.webp", "alt": "Cartons and sacks stacked inside a shipping container", "category": "Shipments", "span": "tall" },
+  { "id": "g5", "src": "/images/gallery/gallery-4.webp", "alt": "Branded groceries and food cartons loaded for export", "category": "Shipments", "span": "normal" },
+  { "id": "g6", "src": "/images/gallery/gallery-6.webp", "alt": "Sacks of produce and branded packs loaded for shipment", "category": "Shipments", "span": "tall" }
 ]

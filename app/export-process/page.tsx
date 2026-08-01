@@ -112,6 +112,8 @@ export default function ExportProcessPage() {
         title="A transparent, end-to-end export process"
         description="From your first inquiry to the container docking at your port, every stage is documented, tracked and handled by one accountable team. No surprises, no hidden steps — just a predictable path to your shipment."
         crumbs={[{ label: "Export Process" }]}
+        bgImage="/images/export-process.png"
+        bgAlt="Agricultural export logistics — container ship, cargo plane and produce"
       >
         <div className="flex flex-wrap gap-2">
           {[

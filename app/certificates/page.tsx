@@ -73,6 +73,8 @@ export default function CertificatesPage() {
         title="Certified quality you can verify"
         description="Our export operation is audited and accredited against the world's most rigorous food-safety and trade standards — so every consignment arrives with the paperwork, traceability and confidence your market requires."
         crumbs={[{ label: "Certificates" }]}
+        bgImage="/images/certificates/certificate-3.jpg"
+        bgAlt="Certified quality stamp"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground">
           {heroHighlights.map((item) => (

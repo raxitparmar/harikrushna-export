@@ -12,7 +12,6 @@ import { EASE_OUT_EXPO } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/common/icon";
 import { Logo } from "@/components/common/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -123,7 +122,6 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden sm:grid" />
           <Button asChild variant="default" size="sm" className="hidden md:inline-flex">
             <Link href="/contact?type=quote">
               Get a Quote
@@ -284,7 +282,6 @@ function MobileMenu({
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <ThemeToggle />
             </div>
           </div>
         </motion.div>

@@ -3,7 +3,6 @@ import { Inter, Manrope } from "next/font/google";
 
 import "./globals.css";
 import { siteConfig } from "@/lib/site";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ScrollProgress } from "@/components/common/scroll-progress";
@@ -68,10 +67,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#06140d" },
-  ],
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -82,23 +78,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body className="min-h-dvh bg-background font-sans antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <StructuredData />
-          <LoadingScreen />
-          <ScrollProgress />
-          <Navbar />
-          <main className="relative">{children}</main>
-          <Footer />
-          <BackToTop />
-          <WhatsAppButton />
-        </ThemeProvider>
+        <StructuredData />
+        <LoadingScreen />
+        <ScrollProgress />
+        <Navbar />
+        <main className="relative">{children}</main>
+        <Footer />
+        <BackToTop />
+        <WhatsAppButton />
       </body>
     </html>
   );

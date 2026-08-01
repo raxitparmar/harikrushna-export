@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { BadgeCheck, Maximize2, ShieldCheck } from "lucide-react";
 
 import type { Certificate } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -68,25 +70,21 @@ export function CertificatesGallery({
               </button>
             </DialogTrigger>
 
-            <DialogContent className="max-w-2xl overflow-hidden p-0">
+            <DialogContent className="max-h-[95vh] max-w-5xl overflow-y-auto p-0">
               <DialogTitle className="sr-only">{cert.title}</DialogTitle>
-              <div className="grid gap-0 sm:grid-cols-[1.3fr_1fr]">
-                <div className="relative aspect-[3/4] bg-secondary sm:aspect-auto">
-                  {cert.image ? (
-                    <Image
-                      src={cert.image}
-                      alt={`${cert.title} — issued by ${cert.issuer}`}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 400px"
-                      className="object-contain p-2"
-                    />
-                  ) : (
-                    <div className="grid h-full place-items-center text-ocean">
-                      <ShieldCheck className="size-16" />
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col justify-center p-6">
+              <div className="grid gap-0 md:grid-cols-[1.75fr_1fr]">
+                {/* Certificate scan — click to zoom for reading */}
+                {cert.image ? (
+                  <ZoomableCertificate
+                    src={cert.image}
+                    alt={`${cert.title} — issued by ${cert.issuer}`}
+                  />
+                ) : (
+                  <div className="grid min-h-[58vh] place-items-center bg-white text-ocean md:min-h-[90vh] md:rounded-l-2xl">
+                    <ShieldCheck className="size-16" />
+                  </div>
+                )}
+                <div className="flex flex-col justify-center p-6 md:p-8">
                   <span className="grid size-12 place-items-center rounded-xl bg-navy-900 text-emerald">
                     <BadgeCheck className="size-6" />
                   </span>
@@ -107,5 +105,41 @@ export function CertificatesGallery({
         </StaggerItem>
       ))}
     </Stagger>
+  );
+}
+
+/** Certificate scan with click-to-zoom (zoom in to read, click again to fit). */
+function ZoomableCertificate({ src, alt }: { src: string; alt: string }) {
+  const [zoomed, setZoomed] = useState(false);
+  return (
+    <div
+      onClick={() => setZoomed((z) => !z)}
+      title={zoomed ? "Click to zoom out" : "Click to zoom in"}
+      className={cn(
+        "relative h-[60vh] w-full bg-white md:h-[90vh] md:rounded-l-2xl",
+        zoomed
+          ? "cursor-zoom-out overflow-auto"
+          : "cursor-zoom-in overflow-hidden",
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        className={cn(
+          "select-none transition-[width] duration-300",
+          zoomed
+            ? "h-auto w-[190%] max-w-none"
+            : "mx-auto h-full w-full object-contain p-2",
+        )}
+      />
+      {!zoomed && (
+        <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-navy-900/85 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+          <Maximize2 className="size-3.5" />
+          Click to zoom
+        </span>
+      )}
+    </div>
   );
 }

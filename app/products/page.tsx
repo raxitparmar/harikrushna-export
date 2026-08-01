@@ -72,6 +72,9 @@ export default function ProductsPage() {
         }
         description="Grains, spices, pulses, fresh produce and oil seeds — cleaned, graded and certified for the world's most demanding buyers. Filter by category and request a quote in a few clicks."
         crumbs={[{ label: "Products" }]}
+        bgImage="/images/product.png"
+        bgAlt="An overhead spread of premium agricultural products, spices, pulses and fresh fruits"
+        bgImageClassName="object-cover object-center"
       >
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="ocean" size="lg">
@@ -125,6 +128,7 @@ export default function ProductsPage() {
               <StaggerItem key={cat.id} className="h-full">
                 <a
                   href="#catalogue"
+                  data-category-slug={cat.slug}
                   className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">

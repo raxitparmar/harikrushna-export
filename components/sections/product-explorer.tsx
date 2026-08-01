@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import type { Product } from "@/lib/types";
@@ -15,7 +15,28 @@ export function ProductExplorer({ products }: { products: Product[] }) {
     return ["All Products", ...set];
   }, [products]);
 
+  // Map category slug -> display name, so a click on a category card (which
+  // carries data-category-slug) can pre-select the matching filter.
+  const slugToName = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of products) map[p.categorySlug] = p.category;
+    return map;
+  }, [products]);
+
   const [active, setActive] = useState("All Products");
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>(
+        "[data-category-slug]",
+      );
+      if (!el) return;
+      const name = slugToName[el.dataset.categorySlug ?? ""];
+      if (name) setActive(name);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [slugToName]);
 
   const filtered = useMemo(
     () =>

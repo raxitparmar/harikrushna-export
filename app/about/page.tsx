@@ -2,18 +2,17 @@ import Image from "next/image";
 import { Eye, Target } from "lucide-react";
 
 import company from "@/data/company.json";
-import type { Stat, ValueProp } from "@/lib/types";
+import type { Milestone, Stat, ValueProp } from "@/lib/types";
 import { IMG, img } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
-import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/common/reveal";
-import { Stagger, StaggerItem } from "@/components/common/stagger";
 import { SectionHeading } from "@/components/common/section-heading";
 import { PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ValueProps } from "@/components/sections/value-props";
 import { StatsBand } from "@/components/sections/stats-band";
+import { MilestoneTimeline } from "@/components/sections/milestone-timeline";
 import { CtaBand } from "@/components/sections/cta-band";
 
 export const metadata = pageMetadata({
@@ -143,46 +142,7 @@ export default function AboutPage() {
             className="mb-16"
           />
 
-          <Stagger className="relative mx-auto max-w-4xl">
-            {/* Spine */}
-            <div className="pointer-events-none absolute bottom-2 left-6 top-2 w-px bg-gradient-to-b from-ocean/40 via-border to-transparent lg:left-1/2 lg:-translate-x-1/2" />
-
-            {company.milestones.map((milestone, index) => {
-              const left = index % 2 === 0;
-              return (
-                <StaggerItem key={milestone.year}>
-                  <div className="relative pb-10 pl-16 last:pb-0 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:pb-16 lg:pl-0">
-                    {/* Year marker */}
-                    <div className="absolute left-0 top-1 lg:static lg:order-2 lg:col-start-2 lg:flex lg:justify-center">
-                      <span className="grid size-12 place-items-center rounded-full border border-ocean/25 bg-background font-display text-sm font-semibold text-ocean shadow-soft">
-                        {milestone.year}
-                      </span>
-                    </div>
-
-                    {/* Card */}
-                    <div
-                      className={cn(
-                        "rounded-2xl border border-border bg-card p-6 shadow-soft transition-shadow hover:shadow-card",
-                        left
-                          ? "lg:order-1 lg:col-start-1 lg:text-right"
-                          : "lg:order-3 lg:col-start-3",
-                      )}
-                    >
-                      <Badge variant="ocean" className="mb-3">
-                        {milestone.year}
-                      </Badge>
-                      <h3 className="font-display text-lg font-semibold text-foreground">
-                        {milestone.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {milestone.description}
-                      </p>
-                    </div>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+          <MilestoneTimeline milestones={company.milestones as Milestone[]} />
         </div>
       </section>
 

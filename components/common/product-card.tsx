@@ -1,11 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
   CalendarClock,
-  Eye,
   MapPin,
   Package,
   ShieldCheck,
@@ -14,17 +14,27 @@ import {
 import type { Product } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 
 export function ProductCard({ product }: { product: Product }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <article
+        role="button"
+        tabIndex={0}
+        aria-label={`View details for ${product.name}`}
+        onClick={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean focus-visible:ring-offset-2"
+      >
         <div className="relative aspect-[4/3] overflow-hidden">
           <Image
             src={product.image}
@@ -35,25 +45,15 @@ export function ProductCard({ product }: { product: Product }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-navy-950/5 to-transparent opacity-80" />
 
-          <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+          <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+            <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-navy-800 backdrop-blur">
+              {product.category}
+            </span>
             {product.badge && (
               <Badge variant="emerald" className="backdrop-blur">
                 {product.badge}
               </Badge>
             )}
-          </div>
-
-          {/* Quick view on hover */}
-          <div className="absolute inset-x-3 bottom-3 flex translate-y-3 items-center justify-between opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-            <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-navy-800 backdrop-blur">
-              {product.category}
-            </span>
-            <DialogTrigger asChild>
-              <button className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-soft backdrop-blur transition-colors hover:bg-white">
-                <Eye className="size-3.5" />
-                Quick View
-              </button>
-            </DialogTrigger>
           </div>
         </div>
 
@@ -68,12 +68,10 @@ export function ProductCard({ product }: { product: Product }) {
             <MapPin className="size-3.5 text-ocean" />
             {product.origin}
           </div>
-          <DialogTrigger asChild>
-            <button className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ocean transition-colors hover:text-ocean-700">
-              View details
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
-          </DialogTrigger>
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ocean transition-colors group-hover:text-ocean-700">
+            View details
+            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
         </div>
       </article>
 
@@ -84,17 +82,17 @@ export function ProductCard({ product }: { product: Product }) {
 
 function ProductQuickView({ product }: { product: Product }) {
   return (
-    <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0">
+    <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto p-0">
       <div className="grid md:grid-cols-2">
-        <div className="relative min-h-[240px] md:min-h-full">
+        {/* Full product image on a soft backdrop — shown uncropped */}
+        <div className="relative flex min-h-[320px] items-center justify-center bg-gradient-to-br from-secondary/70 via-secondary/30 to-background p-5 md:min-h-full md:rounded-l-2xl">
           <Image
             src={product.image}
             alt={product.name}
             fill
-            sizes="(max-width: 768px) 100vw, 384px"
-            className="object-cover md:rounded-l-2xl"
+            sizes="(max-width: 768px) 100vw, 512px"
+            className="object-contain p-3"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/40 to-transparent md:rounded-l-2xl" />
           {product.badge && (
             <Badge variant="emerald" className="absolute left-4 top-4 backdrop-blur">
               {product.badge}

@@ -2,15 +2,15 @@ import type { GalleryImage } from "@/lib/types";
 import { pageMetadata } from "@/lib/seo";
 import gallery from "@/data/gallery.json";
 import { SectionHeading } from "@/components/common/section-heading";
+import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
-import { PageHero } from "@/components/common/page-hero";
 import { GalleryGrid } from "@/components/sections/gallery-grid";
 import { CtaBand } from "@/components/sections/cta-band";
 
 export const metadata = pageMetadata({
   title: "Gallery",
   description:
-    "A visual walk through Harikrushna Exports — premium products, quality-controlled facilities, farm-level sourcing and the logistics that carry every shipment to port.",
+    "A behind-the-scenes look at Harikrushna Exports — real moments from our export operation, exhibitions and journey.",
   path: "/gallery",
 });
 
@@ -24,22 +24,23 @@ export default function GalleryPage() {
         ]}
       />
 
-      <PageHero
-        eyebrow="Gallery"
-        title="Inside our operation"
-        description="From graded grains and freshly milled spices to the fields we source from and the containers that carry them across oceans — a closer look at how premium produce moves from farm to port."
-        crumbs={[{ label: "Gallery" }]}
-      />
-
-      <section className="section-padding">
+      {/* Clean, minimal header — no hero */}
+      <section className="pt-28 md:pt-32 lg:pt-36">
         <div className="container-wide">
+          <Breadcrumbs items={[{ label: "Gallery" }]} />
           <SectionHeading
-            align="left"
-            eyebrow="Behind the Export"
-            title="Products, facilities, sourcing and logistics"
-            description="Every image is captured across our own workflow — the produce we grade, the facilities we run, the farms we partner with and the freight that delivers on time, in full."
-            className="mb-12"
+            align="center"
+            eyebrow="Gallery"
+            title="Moments from Harikrushna Exports"
+            description="A behind-the-scenes look at our export business — from consignments loaded and dispatched to the exhibitions, visits and milestones along the way. We&rsquo;ll keep adding to this space as our journey grows."
+            className="mx-auto mt-8"
           />
+        </div>
+      </section>
+
+      {/* Masonry gallery */}
+      <section className="pb-20 pt-12 md:pb-24 md:pt-14">
+        <div className="container-wide">
           <GalleryGrid images={gallery as GalleryImage[]} />
         </div>
       </section>

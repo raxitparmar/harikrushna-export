@@ -54,22 +54,25 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap gap-2">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setFilter(cat)}
-            className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-              filter === cat
-                ? "bg-navy-900 text-white"
-                : "border border-border bg-background text-foreground/70 hover:border-ocean/40 hover:text-foreground",
-            )}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
+      {/* Filter chips appear only once there is more than one category */}
+      {categories.length > 2 && (
+        <div className="mb-8 flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setFilter(cat)}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                filter === cat
+                  ? "bg-navy-900 text-white"
+                  : "border border-border bg-background text-foreground/70 hover:border-ocean/40 hover:text-foreground",
+              )}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
         {shown.map((image, i) => (
@@ -136,16 +139,16 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
           </button>
 
           <figure
-            className="relative max-h-[85vh] w-full max-w-4xl"
+            className="relative flex w-full max-w-5xl flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl">
+            <div className="relative h-[80vh] w-full">
               <Image
-                src={shown[active].src.replace("w=900", "w=1600")}
+                src={shown[active].src}
                 alt={shown[active].alt}
                 fill
                 sizes="100vw"
-                className="object-cover"
+                className="object-contain"
                 priority
               />
             </div>
