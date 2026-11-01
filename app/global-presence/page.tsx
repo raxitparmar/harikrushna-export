@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -39,11 +40,6 @@ export const metadata = pageMetadata({
     "Harikrushna Exports supplies premium Indian agricultural produce to importers, distributors and retail chains across global markets — with reliable ocean freight and air cargo from India's leading ports.",
   path: "/global-presence",
 });
-
-const flag = (cc: string) =>
-  cc
-    .toUpperCase()
-    .replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 
 // Ordered so the highest-volume corridors lead the grid.
 const REGION_ORDER = [
@@ -122,11 +118,11 @@ export default function GlobalPresencePage() {
         eyebrow="Global Presence"
         title={
           <>
-            Bringing Indian agriculture to{" "}
-            <span className="text-gradient">global markets</span>
+            From Indian Farmlands to{" "}
+            <span className="text-gradient">Global Doorsteps.</span>
           </>
         }
-        description="From the farmlands of Gujarat to markets around the world, our produce reaches distributors, processors and retail chains — shipment after shipment, on time and on spec."
+        description="Nurtured in the rich soil of Gujarat and trusted across the seas. We deliver premium, sustainably sourced agricultural produce directly to international distributors, processors, and retail chains—ensuring uncompromised quality with every single shipment."
         crumbs={[{ label: "Global Presence" }]}
         bgImage="/images/global-presence-3.jpg"
         bgAlt="World map highlighting global export markets"
@@ -267,8 +263,8 @@ export default function GlobalPresencePage() {
         <div className="container-wide">
           <SectionHeading
             eyebrow="Regions We Serve"
-            title="Serving buyers across key global markets"
-            description={`Key export markets across ${data.length} destinations and ${hubCount} strategic logistics hubs, grouped by region so you can find your corridor at a glance.`}
+            title="Bringing India’s Finest Harvest to the World."
+            description="From the fertile fields of Gujarat to conscious buyers across major continents, we build direct, transparent supply lines. Every market we touch is a partnership built on absolute purity, uncompromised quality, and mutual trust."
             className="mb-14"
           />
 
@@ -297,12 +293,15 @@ export default function GlobalPresencePage() {
                           className="flex items-center justify-between gap-3 text-sm"
                         >
                           <span className="flex items-center gap-2.5 text-foreground">
-                            <span
-                              className="text-base leading-none"
-                              aria-hidden
-                            >
-                              {flag(c.code)}
-                            </span>
+                            {/* PNG flags (scripts/gen-flags.mjs) — emoji flags render as letters on Windows */}
+                            <Image
+                              src={`/images/flags/${c.code.toLowerCase()}.png`}
+                              alt=""
+                              width={20}
+                              height={15}
+                              unoptimized
+                              className="h-[15px] w-5 shrink-0 rounded-[3px] object-cover ring-1 ring-black/10"
+                            />
                             {c.name}
                           </span>
                           {c.hub && (

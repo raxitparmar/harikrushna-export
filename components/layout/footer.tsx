@@ -36,8 +36,9 @@ export function Footer() {
           <div>
             <Logo variant="dark" height={44} />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
-              {company.tagline}. Premium grains, spices, pulses and fresh produce
-              exported worldwide with certified quality since {company.established}.
+              Your trusted international partner for premium Indian grains,
+              authentic spices, pulses, and oilseeds, exported worldwide with
+              strict quality assurance.
             </p>
           </div>
 

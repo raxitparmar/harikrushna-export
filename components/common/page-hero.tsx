@@ -78,7 +78,7 @@ export function PageHero({
             </Reveal>
           )}
           <Reveal variant="up" delay={0.1}>
-            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-4xl/[1.1] font-semibold tracking-tight text-foreground sm:text-5xl/[1.1] lg:text-6xl/[1.1]">
               {title}
             </h1>
           </Reveal>

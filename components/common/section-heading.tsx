@@ -37,7 +37,7 @@ export function SectionHeading({
         </Reveal>
       )}
       <Reveal variant="up" delay={0.05}>
-        <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
+        <h2 className="font-display text-3xl/[1.15] font-semibold tracking-tight text-foreground sm:text-4xl/[1.15] lg:text-[2.75rem]/[1.15]">
           {title}
         </h2>
       </Reveal>

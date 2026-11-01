@@ -20,6 +20,7 @@
   ],
   "about": {
     "intro": "Founded by Mr. Sandip Parmar in Halvad, Gujarat, Harikrushna Exports is a trusted supplier and exporter of premium Indian agricultural products — connecting the country's finest farms and manufacturers with buyers around the world.",
+    "whoWeAre": "Founded by Mr. Sandip Parmar in Halvad, Gujarat, Harikrushna Exports is more than a business—it is a promise. We walk hand-in-hand with our hard-working farmers, nurturing the land to bring the purest, love-filled bounty of Indian fields directly to families across the world.",
     "mission": "To deliver genuine value to every customer, grow profitably and establish leadership in our core markets — while continually diversifying our range, strengthening our brand and expanding into new markets across the globe.",
     "vision": "The Quality We Trust — to provide the finest quality products at the most competitive prices, with the goal of building a healthier nation and a healthier world.",
     "story": [
@@ -60,26 +61,30 @@
   "values": [
     {
       "id": "integrity",
-      "title": "Integrity & Trust",
-      "description": "Honest, dependable dealing on every order — the foundation of the long-term relationships we build with buyers and growers alike.",
+      "label": "Integrity & Trust",
+      "title": "Promises Kept, Lives Connected",
+      "description": "For us, a handshake is a sacred bond. We build long-term relationships with global buyers and local growers based on deep honesty, ensuring everyone thrives together.",
       "icon": "ShieldCheck"
     },
     {
       "id": "quality",
-      "title": "Uncompromising Quality",
-      "description": "\"The Quality We Trust\" is more than a motto — every consignment is selected, graded and checked to meet demanding international standards.",
+      "label": "Uncompromising Quality",
+      "title": "Handpicked with Love and Care",
+      "description": "Every single grain is selected, graded, and checked with absolute devotion. We treat each shipment like it is going to our very own family dinner table.",
       "icon": "BadgeCheck"
     },
     {
       "id": "transparency",
-      "title": "Transparency",
-      "description": "Clear specifications, fair pricing and open communication from first inquiry to final delivery, with no surprises along the way.",
+      "label": "Transparency",
+      "title": "Open Doors, Clear Journeys",
+      "description": "No hidden terms, no sudden surprises. We guide your shipment safely from the initial harvest inquiry to final port destination with complete honesty.",
       "icon": "Handshake"
     },
     {
       "id": "sustainability",
-      "title": "Environment & Community",
-      "description": "An environment-friendly outlook and genuine compassion for our people, our farmers and the planet guide how we work.",
+      "label": "Environment & Community",
+      "title": "Nourishing Lives, Guarding Nature",
+      "description": "We strive to leave a positive footprint on the world. We empower rural farming communities and focus closely on nature-friendly processes.",
       "icon": "Sprout"
     }
   ],

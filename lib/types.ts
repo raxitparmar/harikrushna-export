@@ -124,6 +124,8 @@ export interface Stat {
 
 export interface ValueProp {
   id: string;
+  /** Optional short kicker shown above the title (e.g. "Transparency"). */
+  label?: string;
   title: string;
   description: string;
   icon: string;
@@ -160,6 +162,7 @@ export interface Company {
   keywords: string[];
   about: {
     intro: string;
+    whoWeAre: string;
     mission: string;
     vision: string;
     story: string[];

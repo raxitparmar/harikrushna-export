@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Target, Eye } from "lucide-react";
+import { ArrowRight, CheckCircle2, Target, Eye, Wheat } from "lucide-react";
 
 import company from "@/data/company.json";
 import products from "@/data/products.json";
@@ -42,9 +42,9 @@ export default function HomePage() {
       <section className="section-padding overflow-hidden">
         <div className="container-wide">
           <SectionHeading
-            eyebrow="Global Presence"
-            title="Delivering from India to markets worldwide"
-            description="Explore the trade lanes we operate — from our Indian loading ports to buyers across the Middle East, Europe, Africa, the Americas and Asia-Pacific."
+            eyebrow="Global Network"
+            title="Connecting Indian Harvests to Global Markets."
+            description="Experience seamless international trade lanes. We bridge our local networks with major distribution hubs across the Middle East, Europe, Africa, the Americas, and Asia-Pacific."
             className="mb-6"
           />
           <Reveal variant="scale">
@@ -60,8 +60,8 @@ export default function HomePage() {
                   <Icon name="Boxes" className="size-5" />
                 </span>
                 <div className="leading-tight">
-                  <div className="text-sm font-semibold text-foreground">100+ products</div>
-                  <div className="text-xs text-muted-foreground">across 10 categories</div>
+                  <div className="text-sm font-semibold text-foreground">100+ Premium Products</div>
+                  <div className="text-xs text-muted-foreground">Spanning 10 core categories.</div>
                 </div>
               </div>
 
@@ -73,8 +73,8 @@ export default function HomePage() {
                   <Icon name="ShieldCheck" className="size-5" />
                 </span>
                 <div className="leading-tight">
-                  <div className="text-sm font-semibold text-foreground">APEDA · FSSAI</div>
-                  <div className="text-xs text-muted-foreground">certified exporter</div>
+                  <div className="text-sm font-semibold text-foreground">Certified Quality</div>
+                  <div className="text-xs text-muted-foreground">Fully compliant with APEDA &amp; FSSAI.</div>
                 </div>
               </div>
 
@@ -86,8 +86,8 @@ export default function HomePage() {
                   <Icon name="Plane" className="size-5" />
                 </span>
                 <div className="leading-tight">
-                  <div className="text-sm font-semibold text-foreground">Air cargo ready</div>
-                  <div className="text-xs text-muted-foreground">for fresh produce</div>
+                  <div className="text-sm font-semibold text-foreground">Express Air Logistics</div>
+                  <div className="text-xs text-muted-foreground">Optimized for fresh, perishable cargo.</div>
                 </div>
               </div>
             </div>
@@ -131,7 +131,9 @@ export default function HomePage() {
                   Trusted exports since day one
                 </div>
               </div>
-              <div className="absolute -left-4 -top-4 hidden size-24 rounded-2xl border border-emerald/20 bg-emerald/5 sm:block" />
+              <div className="absolute -left-4 -top-4 hidden size-24 place-items-center rounded-2xl border border-emerald/20 bg-emerald-50/90 text-emerald shadow-soft backdrop-blur sm:grid dark:bg-navy-950/80">
+                <Wheat className="size-10" strokeWidth={1.5} />
+              </div>
             </div>
           </Reveal>
 
@@ -139,8 +141,8 @@ export default function HomePage() {
             <SectionHeading
               align="left"
               eyebrow="Who We Are"
-              title="A trusted bridge between Indian farms and global markets"
-              description={company.about.intro}
+              title="Rooted in the Soil, Bound by Trust."
+              description={company.about.whoWeAre}
             />
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
@@ -174,15 +176,28 @@ export default function HomePage() {
 
       <FeaturedProducts products={products as Product[]} />
 
-      {/* Why choose us */}
-      <section className="section-padding bg-secondary/30">
-        <div className="container-wide">
-          <SectionHeading
-            eyebrow="Why Harikrushna"
-            title="Built for buyers who can't compromise"
-            description="Everything we do is engineered to make your sourcing simpler, safer and more predictable — shipment after shipment."
-            className="mb-14"
+      {/* Why choose us — full-bleed harvest banner, then the value cards */}
+      <section className="bg-secondary/30 pb-14 md:pb-16">
+        <div className="relative isolate overflow-hidden">
+          <Image
+            src="/images/why-harikrushna.jpg"
+            alt="Golden rice paddy ready for harvest at dawn"
+            fill
+            sizes="100vw"
+            className="-z-10 object-cover object-[center_35%]"
           />
+          {/* light wash keeps the heading legible over the field */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/80 via-background/70 to-background/10 md:via-background/55 md:to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_45%_at_50%_55%,hsl(var(--background)/0.8),transparent)] md:bg-[radial-gradient(ellipse_45%_50%_at_50%_55%,hsl(var(--background)/0.7),transparent)]" />
+          <div className="container-wide py-24 md:py-32">
+            <SectionHeading
+              eyebrow="Why Harikrushna"
+              title="Your trust is our greatest harvest."
+              description="Beyond contracts and logistics, we pour our hearts into protecting your supply chain. We carefully handpick, rigorously test, and safely deliver every grain—treating your business with the very same devotion we give to our own land."
+            />
+          </div>
+        </div>
+        <div className="container-wide pt-14 md:pt-16">
           <ValueProps values={company.values as ValueProp[]} />
         </div>
       </section>

@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/reveal";
 
 export function CtaBand({
-  title = "Ready to source premium agricultural products?",
-  description = "Tell us what you need and where it's headed. Our export desk replies within one business day with pricing, samples and a clear path to your first shipment.",
-  primaryLabel = "Get a Quote",
+  title = "Ready to secure your premium agricultural supply?",
+  description = "From initial sampling to final customs clearance, we handle your bulk shipments with absolute transparency and certified food safety standards. Reach out now to receive an accurate, tailored export quote within 24 hours.",
+  primaryLabel = "Request an Export Quote",
   primaryHref = "/contact?type=quote",
-  secondaryLabel = "Explore Products",
+  secondaryLabel = "Explore Our Harvest",
   secondaryHref = "/products",
 }: {
   title?: string;
@@ -30,7 +30,7 @@ export function CtaBand({
               <div className="absolute -right-10 top-0 h-72 w-72 rounded-full bg-emerald/40 blur-3xl" />
             </div>
             <div className="relative mx-auto max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
+              <h2 className="font-display text-3xl/tight font-semibold tracking-tight text-white sm:text-4xl/tight">
                 {title}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/70 sm:text-lg">

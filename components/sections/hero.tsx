@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowRight, BadgeCheck, Globe2, PlayCircle, Sprout } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/reveal";
 
-const trust = [
-  "APEDA & FSSAI certified",
-  "100+ products, 10 categories",
-  "Air & sea freight worldwide",
+const highlights = [
+  { icon: Sprout, title: "Rooted in Purity", text: "Handpicked from the finest farms." },
+  { icon: BadgeCheck, title: "Certified Excellence", text: "APEDA & FSSAI certified standards." },
+  { icon: Globe2, title: "Global Delivery", text: "Fast, reliable air and sea logistics." },
 ];
 
 export function Hero() {
@@ -40,18 +40,18 @@ export function Hero() {
           </Reveal>
 
           <Reveal variant="up" delay={0.08}>
-            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-[4.15rem]">
-              Delivering Premium
-              <br className="hidden sm:block" /> Agricultural Products{" "}
-              <span className="text-gradient">Across the Globe</span>
+            <h1 className="mt-5 font-display text-4xl/[1.1] font-semibold tracking-tight text-foreground sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-[4.15rem]/[1.1]">
+              Nurtured by Nature,
+              <br className="hidden sm:block" /> Delivered to the{" "}
+              <span className="text-gradient">World.</span>
             </h1>
           </Reveal>
 
           <Reveal variant="up" delay={0.16}>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              From the farms of Gujarat and across India, Harikrushna Exports
-              supplies premium rice, spices, pulses, oil seeds, grains and fresh
-              produce — with certified quality and dependable logistics worldwide.
+              Bringing the finest flavors, rich heritage, and premium
+              agricultural produce of India straight to your doorstep—with
+              unmatched quality and global trust.
             </p>
           </Reveal>
 
@@ -73,11 +73,16 @@ export function Hero() {
           </Reveal>
 
           <Reveal variant="up" delay={0.32}>
-            <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-              {trust.map((item) => (
-                <li key={item} className="inline-flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-emerald" />
-                  {item}
+            <ul className="mt-10 grid gap-5 sm:grid-cols-3 sm:gap-6">
+              {highlights.map((item) => (
+                <li key={item.title}>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <item.icon className="size-4 shrink-0 text-emerald" />
+                    {item.title}
+                  </div>
+                  <p className="mt-1 text-sm leading-snug text-muted-foreground">
+                    {item.text}
+                  </p>
                 </li>
               ))}
             </ul>

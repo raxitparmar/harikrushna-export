@@ -195,7 +195,7 @@ export default function ProductsPage() {
                     <span className="inline-block h-px w-6 bg-ocean-500/70" />
                     Bespoke Sourcing
                   </span>
-                  <h2 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+                  <h2 className="mt-4 font-display text-3xl/tight font-semibold tracking-tight text-foreground sm:text-4xl/tight">
                     Can&apos;t find what you need?
                   </h2>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">

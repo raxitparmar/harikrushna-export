@@ -93,7 +93,7 @@ export default function QualityAssurancePage() {
                 <span className="inline-block h-px w-6 bg-ocean-400/70" />
                 Our Commitment
               </span>
-              <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-4 font-display text-3xl/[1.15] font-semibold tracking-tight text-white sm:text-4xl/[1.15]">
                 Promises we hold ourselves to
               </h2>
             </div>
@@ -106,7 +106,8 @@ export default function QualityAssurancePage() {
             {quality.commitments.map((commitment) => (
               <StaggerItem key={commitment.label} className="h-full">
                 <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/5 p-7 text-center backdrop-blur-sm transition-colors duration-500 hover:border-emerald/40">
-                  <div className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                  {/* one line at every width — sized to fit the column (e.g. "Farm-direct") */}
+                  <div className="whitespace-nowrap font-display text-4xl font-semibold tracking-tight text-white md:text-5xl lg:text-3xl xl:text-[2.5rem]">
                     {commitment.value}
                   </div>
                   <div className="mt-3 text-sm leading-relaxed text-white/70">
@@ -230,7 +231,7 @@ export default function QualityAssurancePage() {
                   <span className="inline-block h-px w-6 bg-ocean-500/70" />
                   Audited and accredited
                 </span>
-                <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-4xl">
+                <h2 className="mt-4 font-display text-3xl/[1.15] font-semibold tracking-tight text-foreground sm:text-4xl/[1.15]">
                   Backed by internationally recognised certifications
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">

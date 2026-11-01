@@ -27,7 +27,17 @@ export function ValueProps({
             <span className="grid size-12 place-items-center rounded-xl bg-navy-900 text-white transition-transform duration-500 group-hover:scale-105">
               <Icon name={value.icon} className="size-6" />
             </span>
-            <h3 className="mt-5 font-display text-lg font-semibold tracking-tight">
+            {value.label && (
+              <span className="mt-5 text-xs font-semibold uppercase tracking-wider text-ocean">
+                {value.label}
+              </span>
+            )}
+            <h3
+              className={cn(
+                "font-display text-lg font-semibold tracking-tight",
+                value.label ? "mt-1.5" : "mt-5",
+              )}
+            >
               {value.title}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

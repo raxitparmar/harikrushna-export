@@ -65,7 +65,7 @@ export default function FaqPage() {
                     <span className="inline-block h-px w-6 bg-ocean-500/70" />
                     We&rsquo;re here to help
                   </span>
-                  <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-4xl">
+                  <h2 className="mt-4 font-display text-3xl/[1.15] font-semibold tracking-tight text-foreground sm:text-4xl/[1.15]">
                     Still have questions?
                   </h2>
                   <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
