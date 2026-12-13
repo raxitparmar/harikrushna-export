@@ -15,6 +15,7 @@ import authorities from "@/data/authorities.json";
 import type { Authority, Certificate } from "@/lib/types";
 import { IMG, img } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/reveal";
 import { Stagger, StaggerItem } from "@/components/common/stagger";
@@ -23,6 +24,7 @@ import { PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { CertificatesGallery } from "@/components/sections/certificates-gallery";
 import { CtaBand } from "@/components/sections/cta-band";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Certificates & Accreditations",
@@ -73,13 +75,13 @@ export default function CertificatesPage() {
         title="Certified quality you can verify"
         description="Our export operation is audited and accredited against the world's most rigorous food-safety and trade standards — so every consignment arrives with the paperwork, traceability and confidence your market requires."
         crumbs={[{ label: "Certificates" }]}
-        bgImage="/images/certificates/certificate-3.jpg"
-        bgAlt="Certified quality stamp"
+        image={img(IMG.warehouse, 2000)}
+        imageAlt="Packed agricultural consignments ready for export"
       >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-white/80">
           {heroHighlights.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-2">
-              <item.icon className="size-4 text-emerald" />
+              <item.icon className="size-4 text-emerald-300" />
               {item.label}
             </span>
           ))}
@@ -100,14 +102,15 @@ export default function CertificatesPage() {
       </section>
 
       {/* What the certifications mean for buyers */}
-      <section className="section-padding bg-secondary/30">
-        <div className="container-wide grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <Reveal variant="left">
-            <div className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card">
+      {/* the photo column stretches to the height of the copy */}
+      <section className={`section-padding ${TINT_BG}`}>
+        <div className="container-wide grid gap-14 lg:grid-cols-12 lg:items-stretch lg:gap-16 xl:gap-20">
+          <Reveal variant="left" className="lg:col-span-6">
+            <div className="relative h-full">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card lg:aspect-auto lg:h-full lg:min-h-[28rem]">
                 <Image
-                  src={img(IMG.warehouse, 1000)}
-                  alt="Agricultural grading and packaging operations"
+                  src="/images/gallery/gallery-6.webp"
+                  alt="Bagged produce stuffed into a container, certified and ready for dispatch"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
@@ -119,7 +122,7 @@ export default function CertificatesPage() {
                   <BadgeCheck className="size-6" />
                 </span>
                 <div>
-                  <div className="font-display text-2xl font-semibold text-navy-900 dark:text-white">
+                  <div className="font-display text-2xl font-semibold text-navy-900">
                     100%
                   </div>
                   <div className="text-xs text-muted-foreground">
@@ -127,22 +130,24 @@ export default function CertificatesPage() {
                   </div>
                 </div>
               </div>
-              <div className="absolute -left-4 -top-4 hidden size-24 rounded-2xl border border-emerald/20 bg-emerald/5 sm:block" />
             </div>
           </Reveal>
 
-          <div>
+          <div className="lg:col-span-6 lg:py-4">
             <SectionHeading
-              align="left"
               eyebrow="What It Means For You"
-              title="Certifications that de-risk your sourcing"
+              title={
+                <>
+                  Certifications that <span className="whitespace-nowrap">de-risk</span> your sourcing
+                </>
+              }
               description="Accreditations are only useful if they translate into fewer surprises for the buyer. Here is exactly what ours do for your business."
             />
             <div className="mt-8 flex flex-col gap-4">
               {trustPoints.map((point, i) => (
                 <Reveal key={point.title} variant="up" delay={0.05 * i}>
-                  <div className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald/10 text-emerald">
+                  <div className="flex gap-4 rounded-2xl border border-border bg-white p-5">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy-950 text-white">
                       <point.icon className="size-5" />
                     </span>
                     <div>
@@ -178,39 +183,44 @@ export default function CertificatesPage() {
             description="From India's export promotion councils to the U.S. FDA, our registrations and memberships help clear your consignments for regulated markets."
             className="mb-12"
           />
-          <Stagger className="grid grid-cols-2 items-center gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-            {(authorities as Authority[]).map((authority) => (
-              <StaggerItem key={authority.slug}>
+          {/* 11 logos + the "request copies" tile fill every row at 3 and 4 columns; on phones
+              (2 columns) the odd last logo and the tile each take a full row */}
+          <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {(authorities as Authority[]).map((authority, i, list) => (
+              <StaggerItem
+                key={authority.slug}
+                className={cn("h-full", i === list.length - 1 && list.length % 2 === 1 && "col-span-2 sm:col-span-1")}
+              >
                 <div
                   title={authority.name}
-                  className="flex h-32 items-center justify-center transition-transform duration-300 hover:scale-105"
+                  className="flex h-full min-h-36 items-center justify-center rounded-[1.5rem] border border-border bg-white p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-card"
                 >
                   <Image
                     src={authority.image}
                     alt={authority.name}
                     width={authority.width}
                     height={authority.height}
-                    className="max-h-28 w-auto max-w-full object-contain"
+                    className="max-h-24 w-auto max-w-full object-contain"
                   />
                 </div>
               </StaggerItem>
             ))}
+            <StaggerItem className="col-span-2 h-full sm:col-span-1">
+              <div className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] bg-navy-950 p-6 text-white">
+                <p className="text-sm/[1.65] text-white/75">
+                  Need a specific certificate or lab report for your import
+                  documentation? Our compliance desk will send certified copies
+                  within one business day.
+                </p>
+                <Button asChild variant="emerald" size="sm" className="self-start">
+                  <Link href="/contact">
+                    Request certified copies
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              </div>
+            </StaggerItem>
           </Stagger>
-          <Reveal variant="up" delay={0.1}>
-            <div className="mx-auto mt-12 flex max-w-2xl flex-col items-center gap-4 rounded-2xl border border-border bg-secondary/40 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Need a specific certificate or lab report for your import
-                documentation? Our compliance desk will send certified copies
-                within one business day.
-              </p>
-              <Button asChild variant="outline" className="shrink-0">
-                <Link href="/contact">
-                  Request certified copies
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-            </div>
-          </Reveal>
         </div>
       </section>
 

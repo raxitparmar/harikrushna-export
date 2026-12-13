@@ -22,13 +22,15 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/reveal";
 import { Stagger, StaggerItem } from "@/components/common/stagger";
 import { SectionHeading } from "@/components/common/section-heading";
-import { PageHero } from "@/components/common/page-hero";
+import { HeroChip, PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ValueProps } from "@/components/sections/value-props";
 import { StatsBand } from "@/components/sections/stats-band";
 import { Services } from "@/components/sections/services";
 import { LogoMarquee } from "@/components/sections/logo-marquee";
 import { CtaBand } from "@/components/sections/cta-band";
+import { CardIndex, FeatureCard } from "@/components/common/feature-card";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Why Choose Us",
@@ -109,30 +111,30 @@ export default function WhyChooseUsPage() {
         title="The partner buyers trust, shipment after shipment"
         description="Sourcing across borders is hard enough. We remove the guesswork — with traceable quality, transparent pricing and a single team accountable for every container that reaches your port."
         crumbs={[{ label: "Why Choose Us" }]}
-        bgImage="/images/why-choose-us-5.jpg"
-        bgAlt="A business handshake sealing a trusted export partnership"
-        bgImageClassName="grayscale mask-fade-l"
+        image="/images/why-harikrushna.jpg"
+        imageAlt="A misty paddy field at dawn"
+        imageClassName="object-[center_40%]"
       >
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="ocean" size="lg">
+            <Button asChild variant="emerald" size="lg">
               <Link href="/contact?type=quote">
                 Get a Quote
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="glass" size="lg">
               <Link href="/products">Explore Products</Link>
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
               Certified by
             </span>
             {company.certifications.map((cert) => (
-              <Badge key={cert} variant="muted">
+              <HeroChip key={cert} className="px-3 py-1 text-xs">
                 {cert}
-              </Badge>
+              </HeroChip>
             ))}
           </div>
         </div>
@@ -152,7 +154,7 @@ export default function WhyChooseUsPage() {
       </section>
 
       {/* 2. The Harikrushna difference */}
-      <section className="section-padding bg-secondary/30">
+      <section className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <SectionHeading
             eyebrow="The Harikrushna Difference"
@@ -219,7 +221,7 @@ export default function WhyChooseUsPage() {
             </Reveal>
 
             <Reveal variant="right">
-              <div className="flex h-full flex-col rounded-3xl border border-border bg-secondary/40 p-8">
+              <div className="flex h-full flex-col rounded-3xl border border-border bg-white/50 p-8">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     The usual trade-off
@@ -263,19 +265,14 @@ export default function WhyChooseUsPage() {
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
             amount={0.08}
           >
-            {differentiators.map((item) => (
+            {differentiators.map((item, i) => (
               <StaggerItem key={item.title} className="h-full">
-                <div className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card">
-                  <span className="grid size-12 place-items-center rounded-xl bg-ocean/10 text-ocean transition-transform duration-500 group-hover:scale-105">
-                    <item.icon className="size-6" />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-semibold tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
+                <FeatureCard
+                  icon={<item.icon strokeWidth={1.75} aria-hidden />}
+                  title={item.title}
+                  description={item.description}
+                  corner={<CardIndex n={i + 1} />}
+                />
               </StaggerItem>
             ))}
           </Stagger>

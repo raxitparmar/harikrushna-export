@@ -104,8 +104,15 @@
     @apply mx-auto w-full max-w-8xl px-5 sm:px-6 lg:px-8;
   }
 
+  /* same vertical rhythm as the landing-page sections (SECTION_Y) */
   .section-padding {
-    @apply py-14 md:py-16;
+    @apply py-20 md:py-24 lg:py-28;
+  }
+
+  /* PageHero ends in a fade to white that already reads as space — so the first section
+     after it starts closer (3 / 3.5 / 4rem instead of 5 / 6 / 7rem) */
+  [data-hero] + .section-padding {
+    @apply pt-12 md:pt-14 lg:pt-16;
   }
 
   .eyebrow {
@@ -116,12 +123,77 @@
     @apply bg-gradient-to-br from-navy-800 via-ocean-700 to-emerald-600 bg-clip-text text-transparent dark:from-white dark:via-ocean-200 dark:to-emerald-300;
   }
 
+  /* PageHero's bottom fade into the page background. Eased ("scrim") stops so there is
+     no visible line where the fade begins. */
+  .hero-fade {
+    background-image: linear-gradient(
+      to bottom,
+      hsl(var(--background) / 0) 0%,
+      hsl(var(--background) / 0.013) 8.1%,
+      hsl(var(--background) / 0.049) 15.5%,
+      hsl(var(--background) / 0.104) 22.5%,
+      hsl(var(--background) / 0.175) 29%,
+      hsl(var(--background) / 0.259) 35.2%,
+      hsl(var(--background) / 0.352) 41%,
+      hsl(var(--background) / 0.45) 46.8%,
+      hsl(var(--background) / 0.55) 52.4%,
+      hsl(var(--background) / 0.648) 58.2%,
+      hsl(var(--background) / 0.741) 64.1%,
+      hsl(var(--background) / 0.825) 70.4%,
+      hsl(var(--background) / 0.896) 77.1%,
+      hsl(var(--background) / 0.951) 84.3%,
+      hsl(var(--background) / 0.987) 91.7%,
+      hsl(var(--background)) 100%
+    );
+  }
+
   .glass {
     @apply bg-background/70 backdrop-blur-xl backdrop-saturate-150;
   }
 
   .link-underline {
     @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full;
+  }
+
+  /* Footer: faint latitude/longitude grid that fades out from the top-right corner */
+  .footer-lines {
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 75% 15%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 75% 65% at 75% 15%, #000 15%, transparent 75%);
+  }
+
+  /* Footer: giant outlined wordmark with a slow saffron light sweep. Sized to the viewport
+     (~88% of the width), capped for very wide screens, and cropped by the footer's bottom edge. */
+  .footer-wordmark {
+    @apply select-none whitespace-nowrap pt-2 text-center font-display font-extrabold;
+    font-size: min(13.2vw, 15rem);
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    margin-bottom: -0.12em;
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(0 0% 100% / 0.16);
+    background: linear-gradient(
+        100deg,
+        transparent 38%,
+        hsl(28 94% 58% / 0.6) 50%,
+        transparent 62%
+      )
+      0 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: footer-sweep 8s linear infinite;
+  }
+}
+
+@keyframes footer-sweep {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -10% 0;
   }
 }
 
@@ -176,6 +248,99 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Entry splash (components/common/loading-screen.tsx)                       */
+/*  Pure CSS so it animates from the first paint, before React hydrates.      */
+/* -------------------------------------------------------------------------- */
+html[data-splash="off"] .splash-screen {
+  display: none;
+}
+
+/* ring draw and the dot riding its tip share one duration + easing, so they stay in step */
+.splash-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: splash-draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.25s forwards;
+}
+.splash-orbit {
+  animation: splash-orbit 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.25s both;
+}
+.splash-dot {
+  animation: splash-dot 1.5s linear 0.25s both;
+}
+.splash-pop {
+  animation: splash-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.splash-halo {
+  animation: splash-halo 2.2s cubic-bezier(0.4, 0, 0.6, 1) 0.6s infinite;
+  opacity: 0;
+}
+.splash-letter {
+  display: inline-block;
+  animation: splash-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.splash-fade {
+  animation: splash-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes splash-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes splash-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes splash-dot {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes splash-halo {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 

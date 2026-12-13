@@ -17,6 +17,9 @@ const buttonVariants = cva(
           "bg-emerald text-white shadow-soft hover:bg-emerald-600 hover:shadow-card",
         outline:
           "border border-border bg-background/60 backdrop-blur text-foreground hover:border-ocean/40 hover:bg-secondary hover:text-primary",
+        // secondary action on dark photo banners
+        glass:
+          "border border-white/30 bg-white/10 text-white backdrop-blur hover:border-white/50 hover:bg-white/20",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/70",
         ghost: "text-foreground/80 hover:bg-secondary hover:text-foreground",

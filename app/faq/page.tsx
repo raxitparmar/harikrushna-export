@@ -6,12 +6,13 @@ import faqs from "@/data/faqs.json";
 import type { FaqItem } from "@/lib/types";
 import { pageMetadata } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/common/reveal";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { FaqSection } from "@/components/sections/faq-section";
 import { CtaBand } from "@/components/sections/cta-band";
-import { PageHero } from "@/components/common/page-hero";
+import { TINT_BG } from "@/components/home/primitives";
+import { IMG, img } from "@/lib/images";
+import { HeroChip, PageHero } from "@/components/common/page-hero";
 
 export const metadata = pageMetadata({
   title: "FAQ",
@@ -38,11 +39,13 @@ export default function FaqPage() {
         title="Frequently asked questions"
         description="Everything importers, distributors and retail buyers need to know before the first container ships — from product grades and MOQs to Incoterms, payment terms and export documentation."
         crumbs={[{ label: "FAQ" }]}
+        image={img(IMG.containerShip, 2000)}
+        imageAlt="Aerial view of a container port with ships and cranes"
       >
         <div className="flex flex-wrap gap-2.5">
-          <Badge variant="muted">{faqs.length} answers</Badge>
-          <Badge variant="muted">{categoryCount} topics covered</Badge>
-          <Badge variant="muted">Export desk replies within 1 business day</Badge>
+          <HeroChip>{faqs.length} answers</HeroChip>
+          <HeroChip>{categoryCount} topics covered</HeroChip>
+          <HeroChip>Export desk replies within 1 business day</HeroChip>
         </div>
       </PageHero>
 
@@ -54,10 +57,10 @@ export default function FaqPage() {
       </section>
 
       {/* Still have questions? */}
-      <section className="section-padding bg-secondary/30">
+      <section className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <Reveal variant="up">
-            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+            <div className="overflow-hidden rounded-[1.75rem] border border-border bg-white">
               <div className="grid gap-10 p-8 sm:p-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:p-14">
                 {/* Copy */}
                 <div className="flex flex-col justify-center">
@@ -65,7 +68,7 @@ export default function FaqPage() {
                     <span className="inline-block h-px w-6 bg-ocean-500/70" />
                     We&rsquo;re here to help
                   </span>
-                  <h2 className="mt-4 font-display text-3xl/[1.15] font-semibold tracking-tight text-foreground sm:text-4xl/[1.15]">
+                  <h2 className="mt-5 font-display text-[2rem]/[1.12] font-semibold tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]/[1.1]">
                     Still have questions?
                   </h2>
                   <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -102,7 +105,7 @@ export default function FaqPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col gap-3 rounded-2xl border border-border bg-secondary/40 p-6 sm:p-8">
+                <div className={`flex flex-col justify-center gap-3 rounded-[1.5rem] p-6 sm:p-8 ${TINT_BG}`}>
                   <Button asChild variant="default" size="lg" className="w-full justify-between">
                     <a href={`mailto:${company.contact.email}`}>
                       <span className="flex items-center gap-2.5">

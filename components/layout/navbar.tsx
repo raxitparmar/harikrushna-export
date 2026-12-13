@@ -51,13 +51,20 @@ export function Navbar() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  // Solid once scrolled (or with the phone menu open). While transparent, the `on-photo:`
+  // variant restyles everything for the dark photo banner that inner pages open on.
+  const solid = scrolled || mobileOpen;
+
   return (
     <header
+      data-nav-solid={solid ? "true" : "false"}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150 shadow-[0_1px_0_0_hsl(var(--border))]"
+        solid
+          ? "border-b border-border/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_1px_0_0_hsl(var(--border))]"
           : "border-b border-transparent bg-transparent",
+        // the open phone menu is an opaque white sheet — match it rather than frosting the photo
+        solid && (mobileOpen ? "bg-background" : "bg-background/80"),
       )}
     >
       <nav className="container-wide flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
@@ -78,8 +85,8 @@ export function Navbar() {
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
                       openMenu === item.label || isActive(item.href)
-                        ? "text-foreground"
-                        : "text-foreground/70 hover:text-foreground",
+                        ? "text-foreground on-photo:text-white"
+                        : "text-foreground/70 hover:text-foreground on-photo:text-white/80 on-photo:hover:text-white",
                     )}
                     aria-expanded={openMenu === item.label}
                   >
@@ -104,15 +111,15 @@ export function Navbar() {
                   className={cn(
                     "relative inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
                     isActive(item.href)
-                      ? "text-foreground"
-                      : "text-foreground/70 hover:text-foreground",
+                      ? "text-foreground on-photo:text-white"
+                      : "text-foreground/70 hover:text-foreground on-photo:text-white/80 on-photo:hover:text-white",
                   )}
                 >
                   {item.label}
                   {isActive(item.href) && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-ocean"
+                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-ocean on-photo:bg-emerald-400"
                     />
                   )}
                 </Link>
@@ -122,14 +129,19 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Button asChild variant="default" size="sm" className="hidden md:inline-flex">
+          <Button
+            asChild
+            variant="default"
+            size="sm"
+            className="hidden md:inline-flex on-photo:bg-white on-photo:text-navy-950 on-photo:shadow-none on-photo:hover:bg-white/90"
+          >
             <Link href="/contact?type=quote">
               Get a Quote
               <ArrowRight className="size-3.5" />
             </Link>
           </Button>
           <button
-            className="grid size-10 place-items-center rounded-full border border-border bg-background/60 text-foreground lg:hidden"
+            className="grid size-10 place-items-center rounded-full border border-border bg-background/60 text-foreground backdrop-blur lg:hidden on-photo:border-white/25 on-photo:bg-white/10 on-photo:text-white"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}

@@ -78,7 +78,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    // suppressHydrationWarning: the inline script below may set data-splash on <html> before React loads
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        {/* the entry splash plays once per tab session — hide it before first paint on later views */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("hk-splash"))document.documentElement.dataset.splash="off"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-dvh bg-background font-sans antialiased">
         <StructuredData />
         <LoadingScreen />

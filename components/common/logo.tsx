@@ -19,7 +19,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 /**
  * Full logo lockup.
- * variant "auto" swaps to the white logo in dark mode;
+ * variant "auto" swaps to the white logo while the navbar sits over a dark photo banner;
  * variant "dark" always renders the white logo (for dark surfaces like the footer).
  */
 export function Logo({
@@ -55,7 +55,7 @@ export function Logo({
             alt="Harikrushna Exports"
             width={w}
             height={height}
-            className="w-auto dark:hidden"
+            className="w-auto on-photo:hidden"
             style={{ height }}
             priority
           />
@@ -64,7 +64,7 @@ export function Logo({
             alt="Harikrushna Exports"
             width={w}
             height={height}
-            className="hidden w-auto dark:block"
+            className="hidden w-auto on-photo:block"
             style={{ height }}
             priority
           />

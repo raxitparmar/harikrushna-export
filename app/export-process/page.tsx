@@ -18,14 +18,15 @@ import type { ProcessStep } from "@/lib/types";
 import { IMG, img } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/common/reveal";
 import { Stagger, StaggerItem } from "@/components/common/stagger";
 import { SectionHeading } from "@/components/common/section-heading";
-import { PageHero } from "@/components/common/page-hero";
+import { HeroChip, PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ProcessTimeline } from "@/components/sections/process-timeline";
 import { CtaBand } from "@/components/sections/cta-band";
+import { CardIndex, CardTag, FeatureCard } from "@/components/common/feature-card";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Export Process",
@@ -109,11 +110,15 @@ export default function ExportProcessPage() {
 
       <PageHero
         eyebrow="How We Work"
-        title="A transparent, end-to-end export process"
+        title={
+          <>
+            A transparent, <span className="whitespace-nowrap">end-to-end</span> export process
+          </>
+        }
         description="From your first inquiry to the container docking at your port, every stage is documented, tracked and handled by one accountable team. No surprises, no hidden steps — just a predictable path to your shipment."
         crumbs={[{ label: "Export Process" }]}
-        bgImage="/images/export-process.png"
-        bgAlt="Agricultural export logistics — container ship, cargo plane and produce"
+        image={img(IMG.cargoLogistics, 2000)}
+        imageAlt="Container ships berthed under ship-to-shore cranes"
       >
         <div className="flex flex-wrap gap-2">
           {[
@@ -122,12 +127,9 @@ export default function ExportProcessPage() {
             "Full documentation",
             "Live shipment tracking",
           ].map((chip) => (
-            <span
-              key={chip}
-              className="rounded-full border border-border bg-background/70 px-3.5 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur"
-            >
+            <HeroChip key={chip} className="px-3.5 py-1.5">
               {chip}
-            </span>
+            </HeroChip>
           ))}
         </div>
       </PageHero>
@@ -146,7 +148,7 @@ export default function ExportProcessPage() {
       </section>
 
       {/* Documentation we handle */}
-      <section className="section-padding bg-secondary/30">
+      <section className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <SectionHeading
             eyebrow="Export Documentation"
@@ -155,19 +157,14 @@ export default function ExportProcessPage() {
             className="mb-14"
           />
           <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {documents.map((doc) => (
-              <StaggerItem key={doc.title}>
-                <div className="group h-full rounded-2xl border border-border bg-card p-6 shadow-soft transition-all duration-500 hover:-translate-y-0.5 hover:border-ocean/30 hover:shadow-card">
-                  <span className="grid size-12 place-items-center rounded-xl bg-ocean/10 text-ocean transition-colors duration-500 group-hover:bg-ocean group-hover:text-white">
-                    <doc.icon className="size-6" strokeWidth={1.75} />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-semibold tracking-tight">
-                    {doc.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {doc.description}
-                  </p>
-                </div>
+            {documents.map((doc, i) => (
+              <StaggerItem key={doc.title} className="h-full">
+                <FeatureCard
+                  icon={<doc.icon strokeWidth={1.75} aria-hidden />}
+                  title={doc.title}
+                  description={doc.description}
+                  corner={<CardIndex n={i + 1} />}
+                />
               </StaggerItem>
             ))}
           </Stagger>
@@ -185,28 +182,18 @@ export default function ExportProcessPage() {
           />
           <Stagger className="grid gap-6 md:grid-cols-3">
             {incoterms.map((term) => (
-              <StaggerItem key={term.code}>
-                <div className="flex h-full flex-col rounded-3xl border border-border bg-card p-8 shadow-soft transition-all duration-500 hover:-translate-y-0.5 hover:shadow-card">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-2xl bg-emerald/10 text-emerald">
-                      <term.icon className="size-6" strokeWidth={1.75} />
-                    </span>
-                    <Badge variant="ocean" className="font-mono tracking-wider">
-                      {term.code}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-6 font-display text-xl font-semibold tracking-tight">
-                    {term.label}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {term.description}
-                  </p>
-                </div>
+              <StaggerItem key={term.code} className="h-full">
+                <FeatureCard
+                  icon={<term.icon strokeWidth={1.75} aria-hidden />}
+                  title={term.label}
+                  description={term.description}
+                  corner={<CardTag>{term.code}</CardTag>}
+                />
               </StaggerItem>
             ))}
           </Stagger>
           <Reveal variant="up" delay={0.1}>
-            <p className="mt-10 text-center text-sm text-muted-foreground">
+            <p className="mt-8 text-sm text-muted-foreground">
               Need EXW, DAP or door delivery instead?{" "}
               <Link
                 href="/contact?type=quote"
@@ -221,13 +208,14 @@ export default function ExportProcessPage() {
       </section>
 
       {/* Reassurance band */}
-      <section className="section-padding bg-secondary/30">
-        <div className="container-wide grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <Reveal variant="left">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card">
+      <section className={`section-padding ${TINT_BG}`}>
+        {/* the photo column stretches to the height of the copy */}
+        <div className="container-wide grid gap-14 lg:grid-cols-12 lg:items-stretch lg:gap-16 xl:gap-20">
+          <Reveal variant="left" className="lg:col-span-6">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card lg:aspect-auto lg:h-full lg:min-h-[26rem]">
               <Image
-                src={img(IMG.containersPort, 1000)}
-                alt="Export containers staged at port ready for loading"
+                src="/images/gallery/gallery-1.webp"
+                alt="A Harikrushna Exports container leaving the facility on its way to port"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -236,9 +224,8 @@ export default function ExportProcessPage() {
             </div>
           </Reveal>
 
-          <div>
+          <div className="lg:col-span-6 lg:py-4">
             <SectionHeading
-              align="left"
               eyebrow="Always Supported"
               title="A dedicated export desk on every order"
               description="From your first inquiry to final delivery, a single point of contact owns your shipment — documentation, compliance and logistics handled in one place, so nothing falls through the cracks."
@@ -257,8 +244,8 @@ export default function ExportProcessPage() {
                 },
               ].map((item) => (
                 <Reveal key={item.title} variant="up" delay={0.05}>
-                  <div className="flex h-full gap-3 rounded-2xl border border-border bg-card p-5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald/10 text-emerald">
+                  <div className="flex h-full gap-3 rounded-2xl border border-border bg-white p-5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-950 text-white">
                       <item.icon className="size-5" strokeWidth={1.75} />
                     </span>
                     <div>

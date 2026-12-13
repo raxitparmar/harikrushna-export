@@ -91,6 +91,11 @@ export const mainNav: NavItem[] = [
   { label: "FAQ", href: "/faq" },
 ];
 
+/** Short form of the export-desk hours (mirrors company.json → contact.hours), shown on the footer's phone card. */
+export const deskHours = {
+  label: "Mon–Sat 9:30–19:00 IST",
+};
+
 export const footerNav = [
   {
     title: "Company",

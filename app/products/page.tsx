@@ -17,6 +17,8 @@ import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { PageHero } from "@/components/common/page-hero";
 import { ProductExplorer } from "@/components/sections/product-explorer";
 import { CtaBand } from "@/components/sections/cta-band";
+import { CardIndex, FeatureCard } from "@/components/common/feature-card";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Products",
@@ -72,18 +74,17 @@ export default function ProductsPage() {
         }
         description="Grains, spices, pulses, fresh produce and oil seeds — cleaned, graded and certified for the world's most demanding buyers. Filter by category and request a quote in a few clicks."
         crumbs={[{ label: "Products" }]}
-        bgImage="/images/product.png"
-        bgAlt="An overhead spread of premium agricultural products, spices, pulses and fresh fruits"
-        bgImageClassName="object-cover object-center"
+        image={img(IMG.mixedFruit, 2000)}
+        imageAlt="A colourful spread of fresh fruit"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="ocean" size="lg">
+          <Button asChild variant="emerald" size="lg">
             <Link href="/contact?type=quote">
               Request a Quote
               <ArrowRight className="size-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="glass" size="lg">
             <Link href="/quality-assurance">See our quality standards</Link>
           </Button>
         </div>
@@ -93,21 +94,14 @@ export default function ProductsPage() {
       <section className="section-padding">
         <div className="container-wide">
           <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {trustPoints.map((point) => (
+            {trustPoints.map((point, i) => (
               <StaggerItem key={point.title} className="h-full">
-                <div className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-soft transition-colors hover:border-ocean/40">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald/10 text-emerald transition-colors group-hover:bg-emerald group-hover:text-white">
-                    <point.icon className="size-6" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-semibold text-foreground">
-                      {point.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      {point.description}
-                    </p>
-                  </div>
-                </div>
+                <FeatureCard
+                  icon={<point.icon strokeWidth={1.75} aria-hidden />}
+                  title={point.title}
+                  description={point.description}
+                  corner={<CardIndex n={i + 1} />}
+                />
               </StaggerItem>
             ))}
           </Stagger>
@@ -129,7 +123,7 @@ export default function ProductsPage() {
                 <a
                   href="#catalogue"
                   data-category-slug={cat.slug}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-ocean/30 hover:shadow-card"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <Image
@@ -160,10 +154,9 @@ export default function ProductsPage() {
       </section>
 
       {/* Product explorer */}
-      <section id="catalogue" className="section-padding bg-secondary/30">
+      <section id="catalogue" className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <SectionHeading
-            align="left"
             eyebrow="Browse the Range"
             title="Find your commodity, grade and packing"
             description="Filter the full catalogue by category, review specifications and shortlist exactly what fits your market."
@@ -177,17 +170,17 @@ export default function ProductsPage() {
       <section className="section-padding">
         <div className="container-wide">
           <Reveal variant="scale">
-            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-card">
+            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-white shadow-card">
               <div className="grid items-center gap-8 lg:grid-cols-2">
                 <div className="relative order-1 h-64 w-full overflow-hidden lg:order-2 lg:h-full lg:min-h-[22rem]">
                   <Image
-                    src={img(IMG.containersPort, 1100)}
-                    alt="Export containers loaded at port for global shipment"
+                    src="/images/gallery/gallery-2.webp"
+                    alt="A mixed consignment loaded into a container to the buyer's specification"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/50 to-transparent lg:bg-gradient-to-r lg:from-card lg:via-card/20 lg:to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/50 to-transparent lg:bg-gradient-to-r lg:from-white lg:via-white/20 lg:to-transparent" />
                 </div>
 
                 <div className="order-2 p-8 sm:p-12 lg:order-1">
@@ -195,7 +188,7 @@ export default function ProductsPage() {
                     <span className="inline-block h-px w-6 bg-ocean-500/70" />
                     Bespoke Sourcing
                   </span>
-                  <h2 className="mt-4 font-display text-3xl/tight font-semibold tracking-tight text-foreground sm:text-4xl/tight">
+                  <h2 className="mt-5 font-display text-[2rem]/[1.12] font-semibold tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]/[1.1]">
                     Can&apos;t find what you need?
                   </h2>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">

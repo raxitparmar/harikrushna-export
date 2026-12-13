@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   darkMode: "class",
@@ -168,6 +169,11 @@ const config: Config = {
         "dash-flow": {
           to: { strokeDashoffset: "-1000" },
         },
+        // footer compass: the needle sways a few degrees either side of west
+        "compass-needle": {
+          "0%, 100%": { transform: "rotate(-104deg)" },
+          "50%": { transform: "rotate(-96deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.25s ease-out",
@@ -179,13 +185,22 @@ const config: Config = {
         "pulse-ring": "pulse-ring 3s cubic-bezier(0.4,0,0.6,1) infinite",
         marquee: "marquee 40s linear infinite",
         "dash-flow": "dash-flow 20s linear infinite",
+        "compass-needle": "compass-needle 7s ease-in-out infinite",
       },
       transitionTimingFunction: {
         "out-expo": "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `on-photo:` — the navbar is transparent at the top of the page; inner pages open on a
+    // dark photo banner (PageHero sets data-hero="dark"), so until the bar turns solid on
+    // scroll its contents switch to light type. Pure CSS, so it is right on the first paint.
+    plugin(({ addVariant }) => {
+      addVariant("on-photo", 'body:has([data-hero="dark"]) [data-nav-solid="false"] &');
+    }),
+  ],
 };
 
 export default config;

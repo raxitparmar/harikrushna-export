@@ -7,18 +7,23 @@ export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({
   items,
+  tone = "light",
   className,
 }: {
   items: Crumb[];
+  /** "dark" = light text for photo banners. */
+  tone?: "light" | "dark";
   className?: string;
 }) {
+  const dark = tone === "dark";
+  const linkHover = dark ? "hover:text-white" : "hover:text-ocean";
   return (
     <nav aria-label="Breadcrumb" className={cn("text-sm", className)}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+      <ol className={cn("flex flex-wrap items-center gap-1.5", dark ? "text-white/70" : "text-muted-foreground")}>
         <li>
           <Link
             href="/"
-            className="inline-flex items-center gap-1 transition-colors hover:text-ocean"
+            className={cn("inline-flex items-center gap-1 transition-colors", linkHover)}
           >
             <Home className="size-3.5" />
             <span className="sr-only sm:not-sr-only">Home</span>
@@ -32,14 +37,14 @@ export function Breadcrumbs({
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="transition-colors hover:text-ocean"
+                  className={cn("transition-colors", linkHover)}
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current="page"
-                  className="font-medium text-foreground"
+                  className={cn("font-medium", dark ? "text-white" : "text-foreground")}
                 >
                   {item.label}
                 </span>

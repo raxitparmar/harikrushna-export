@@ -14,9 +14,11 @@ import { pageMetadata } from "@/lib/seo";
 import { Reveal } from "@/components/common/reveal";
 import { SectionHeading } from "@/components/common/section-heading";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
-import { PageHero } from "@/components/common/page-hero";
+import { IMG, img } from "@/lib/images";
+import { HeroChip, PageHero } from "@/components/common/page-hero";
 import { ContactForm } from "@/components/sections/contact-form";
 import { CtaBand } from "@/components/sections/cta-band";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -79,16 +81,18 @@ export default async function ContactPage({
         title="Let's talk about your next shipment"
         description="Whether you need a quote, a sample or a long-term supply partner, our export desk is ready to help. Share a few details and we'll respond within one business day."
         crumbs={[{ label: "Contact" }]}
+        image={img(IMG.containersPort, 2000)}
+        imageAlt="A loaded container ship at sea"
       >
         <div className="flex flex-wrap gap-2.5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-soft">
-            <Clock className="size-4 text-ocean" />
+          <HeroChip>
+            <Clock />
             Replies within one business day
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-soft">
-            <ShieldCheck className="size-4 text-emerald" />
+          </HeroChip>
+          <HeroChip>
+            <ShieldCheck />
             APEDA · FSSAI certified exporter
-          </span>
+          </HeroChip>
         </div>
       </PageHero>
 
@@ -98,7 +102,6 @@ export default async function ContactPage({
           {/* Left — form */}
           <div>
             <SectionHeading
-              align="left"
               eyebrow={sp.type === "quote" ? "Request a Quote" : "Send a Message"}
               title={
                 sp.type === "quote"
@@ -218,7 +221,7 @@ export default async function ContactPage({
       </section>
 
       {/* Map */}
-      <section className="section-padding bg-secondary/30">
+      <section className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <SectionHeading
             eyebrow="Find Us"
@@ -227,7 +230,7 @@ export default async function ContactPage({
             className="mb-12"
           />
           <Reveal variant="up" delay={0.05}>
-            <div className="relative aspect-[16/7] overflow-hidden rounded-2xl border border-border shadow-card">
+            <div className="relative aspect-[16/7] overflow-hidden rounded-[1.75rem] border border-border bg-white shadow-card">
               <iframe
                 src={contact.mapEmbed}
                 title={`Map showing ${company.name} in ${contact.city}`}

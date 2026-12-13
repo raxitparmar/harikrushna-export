@@ -41,6 +41,7 @@
     "country": "India",
     "mapUrl": "https://maps.app.goo.gl/nCV5DqdopgDujuDv7",
     "mapEmbed": "https://maps.google.com/maps?q=Gomti%20Industrial%20Park%2C%20Halvad-Morbi%20Highway%2C%20Halvad%2C%20Gujarat%20363330&t=&z=12&ie=UTF8&iwloc=&output=embed",
+    "geo": { "lat": 23.02, "lng": 71.18 },
     "hours": [
       { "day": "Monday – Saturday", "time": "9:30 AM – 7:00 PM IST" },
       { "day": "Sunday", "time": "Closed" }

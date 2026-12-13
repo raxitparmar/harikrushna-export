@@ -33,6 +33,8 @@ import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { StatsBand } from "@/components/sections/stats-band";
 import { WorldMap } from "@/components/sections/world-map";
 import { CtaBand } from "@/components/sections/cta-band";
+import { CardIndex, FeatureCard } from "@/components/common/feature-card";
+import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
   title: "Global Presence",
@@ -124,17 +126,17 @@ export default function GlobalPresencePage() {
         }
         description="Nurtured in the rich soil of Gujarat and trusted across the seas. We deliver premium, sustainably sourced agricultural produce directly to international distributors, processors, and retail chains—ensuring uncompromised quality with every single shipment."
         crumbs={[{ label: "Global Presence" }]}
-        bgImage="/images/global-presence-3.jpg"
-        bgAlt="World map highlighting global export markets"
+        image="/images/hero-bg.jpeg"
+        imageAlt="Planet Earth seen from orbit"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="default">
+          <Button asChild variant="emerald" size="lg">
             <Link href="/contact">
               Request an export quote
               <ArrowRight className="size-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="glass" size="lg">
             <Link href="/products">Browse our catalogue</Link>
           </Button>
         </div>
@@ -153,9 +155,12 @@ export default function GlobalPresencePage() {
           <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr] lg:gap-8">
             {/* Map */}
             <Reveal variant="scale">
-              <div className="relative h-full overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
+              {/* the side panel sets the row height: the map centres in the space, legend pinned to the bottom */}
+              <div className="relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-white p-4 shadow-card sm:p-6">
                 <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-radial-fade opacity-70 blur-2xl" />
-                <WorldMap className="relative mx-auto w-full max-w-3xl" />
+                <div className="relative flex flex-1 items-center">
+                  <WorldMap className="mx-auto w-full max-w-3xl" />
+                </div>
                 <div className="relative mt-4 flex flex-col items-center gap-3 border-t border-border/70 pt-4 sm:flex-row sm:justify-between">
                   <p className="text-center text-xs text-muted-foreground sm:text-left">
                     Hover any marker to reveal the destination — illustrative
@@ -259,7 +264,7 @@ export default function GlobalPresencePage() {
       <StatsBand stats={company.stats as Stat[]} tone="dark" />
 
       {/* Regions we serve */}
-      <section className="section-padding bg-secondary/30">
+      <section className={`section-padding ${TINT_BG}`}>
         <div className="container-wide">
           <SectionHeading
             eyebrow="Regions We Serve"
@@ -268,16 +273,17 @@ export default function GlobalPresencePage() {
             className="mb-14"
           />
 
-          <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* masonry columns: cards keep their natural height, so short lists leave no holes */}
+          <Stagger className="gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6 [&>*]:break-inside-avoid">
             {grouped.map(({ region, items }) => {
               const RegionIcon = REGION_ICON[region] ?? MapPin;
               return (
                 <StaggerItem key={region}>
-                  <div className="flex h-full flex-col rounded-3xl border border-border bg-card p-6 shadow-soft transition-shadow duration-300 hover:shadow-card">
+                  <div className="group flex flex-col rounded-[1.5rem] border border-border bg-white p-6 transition-shadow duration-300 hover:shadow-card sm:p-7">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ocean/10 text-ocean">
-                          <RegionIcon className="size-5" />
+                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-navy-950 text-white transition-colors duration-500 group-hover:bg-emerald-500">
+                          <RegionIcon className="size-5" strokeWidth={1.75} />
                         </span>
                         <h3 className="font-display text-lg font-semibold text-foreground">
                           {region}
@@ -320,7 +326,7 @@ export default function GlobalPresencePage() {
           </Stagger>
 
           <Reveal variant="up" delay={0.05}>
-            <p className="mt-10 text-center text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-muted-foreground">
               Don&apos;t see your market listed?{" "}
               <Link
                 href="/contact"
@@ -345,27 +351,22 @@ export default function GlobalPresencePage() {
           />
 
           <Stagger className="grid gap-6 md:grid-cols-3">
-            {SHIPPING.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="flex h-full flex-col rounded-3xl border border-border bg-card p-8 shadow-soft">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-emerald/10 text-emerald">
-                    <item.icon className="size-6" />
-                  </span>
-                  <h3 className="mt-6 font-display text-xl font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
+            {SHIPPING.map((item, i) => (
+              <StaggerItem key={item.title} className="h-full">
+                <FeatureCard
+                  icon={<item.icon strokeWidth={1.75} aria-hidden />}
+                  title={item.title}
+                  description={item.description}
+                  corner={<CardIndex n={i + 1} />}
+                />
               </StaggerItem>
             ))}
           </Stagger>
 
           <Reveal variant="up" delay={0.05}>
-            <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-3xl border border-border bg-secondary/40 p-8 sm:flex-row sm:text-left">
+            <div className={`mt-6 flex flex-col items-center justify-between gap-5 rounded-[1.5rem] p-8 sm:flex-row sm:text-left ${TINT_BG}`}>
               <div className="flex items-center gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-navy-900 text-white">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-navy-950 text-white">
                   <Ship className="size-6" />
                 </span>
                 <div>
