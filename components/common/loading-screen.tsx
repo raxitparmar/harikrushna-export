@@ -3,19 +3,23 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { LogoMark } from "@/components/common/logo";
+import { cn } from "@/lib/utils";
 
-const WORD = "HARIKRUSHNA";
-/** Length of the CSS intro (ring draw, wordmark, tagline), counted from first paint. */
-const INTRO_MS = 2100;
+/** Length of the CSS intro (logo assembly, wordmark, tagline), counted from first paint. */
+const INTRO_MS = 2200;
 /** Don't wait on slow assets past this (ms since navigation) — the intro still finishes first. */
 const MAX_MS = 4500;
+const SPRITE = "/splash/logo-layers.webp";
+const CURTAIN = { duration: 0.9, ease: [0.76, 0, 0.24, 1] } as const;
+const PANEL = "pointer-events-auto absolute inset-x-0 top-0 h-[calc(100%+5rem)] rounded-b-[50%_5rem]";
 
 /**
- * Entry splash, shown once per tab session: the logo mark inside a ring that draws
- * itself, the wordmark letter by letter, then the whole panel lifts away like a
- * curtain. The intro is CSS (see `.splash-*` in globals.css) so it plays from the very
- * first paint, before React hydrates; JS only decides when to lift it.
+ * Entry splash, shown once per tab session. The real logo assembles itself — both arcs
+ * draw round the ring, the HE letters build up, the sprout and leaves grow, then the mark
+ * settles left as "harikrushna Exports" reveals beside it — and the panel lifts away with
+ * a deep-green curtain trailing it. The intro is CSS (see `.splash-*` in globals.css) so
+ * it plays from the very first paint, before React hydrates; JS only decides when to lift.
+ * The logo parts are aligned layers of one sprite (public/splash/logo-layers.webp).
  * Repeat views in the same tab are hidden before paint by the inline script in
  * app/layout.tsx (html[data-splash="off"]).
  */
@@ -69,76 +73,58 @@ export function LoadingScreen() {
   return (
     <AnimatePresence>
       {visible && (
+        // the wrapper is click-through; only the panels block the page, so it frees up as they lift
         <motion.div
           key="splash"
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-          className="splash-screen fixed inset-0 z-[100] bg-white"
+          className="splash-screen pointer-events-none fixed inset-0 z-[100]"
           role="status"
           aria-label="Loading Harikrushna Exports"
         >
-          {/* curved trailing edge — sits below the viewport until the panel lifts */}
-          <div aria-hidden className="absolute inset-x-0 top-full h-20 rounded-b-[50%] bg-white" />
-          <div
+          {/* Two curtains — white, then deep green following it up. Each is a screen tall plus
+              a 5rem curved trailing edge (below the fold until it lifts), so -100% carries the
+              curve clean off the top too. */}
+          <motion.div
             aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,hsl(75_40%_94%),transparent_70%)]"
+            exit={{ y: "-100%" }}
+            transition={{ ...CURTAIN, delay: 0.12 }}
+            className={cn(PANEL, "bg-navy-900")}
           />
 
-          <motion.div
-            exit={{ opacity: 0, y: -40 }}
-            transition={{ duration: 0.35, ease: "easeIn" }}
-            className="relative flex h-full flex-col items-center justify-center gap-8 px-6"
-          >
-            {/* ring + mark */}
-            <div className="relative grid size-36 place-items-center sm:size-44">
-              <span className="splash-halo absolute inset-3 rounded-full bg-ocean/15" />
-              <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-                <defs>
-                  <linearGradient id="splash-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--ocean))" />
-                    <stop offset="100%" stopColor="hsl(var(--emerald))" />
-                  </linearGradient>
-                </defs>
-                <circle cx="60" cy="60" r="56" fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="56"
-                  fill="none"
-                  stroke="url(#splash-grad)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  pathLength={100}
-                  className="splash-draw"
-                />
-              </svg>
-              {/* dot riding the leading edge of the ring */}
-              <span className="splash-orbit absolute inset-0" aria-hidden>
-                <span className="splash-dot absolute left-1/2 top-[2px] size-2.5 -translate-x-1/2 rounded-full bg-emerald shadow-[0_0_0_4px_hsl(var(--emerald)/0.18)]" />
-              </span>
-              <div className="splash-pop relative grid size-24 place-items-center rounded-full bg-white shadow-[0_10px_30px_-12px_hsl(153_70%_7%/0.35)] sm:size-28">
-                <LogoMark className="h-16 w-auto sm:h-20" />
-              </div>
-            </div>
+          <motion.div exit={{ y: "-100%" }} transition={CURTAIN} className={cn(PANEL, "bg-white")}>
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[calc(100%-5rem)] bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,hsl(75_40%_94%),transparent_70%)]"
+            />
 
-            {/* wordmark */}
-            <div className="flex flex-col items-center gap-2.5 text-center">
-              <span className="flex font-display text-xl font-bold tracking-[0.28em] text-navy-950 sm:text-2xl">
-                {WORD.split("").map((ch, i) => (
-                  <span key={i} className="splash-letter" style={{ animationDelay: `${0.45 + i * 0.045}s` }}>
-                    {ch}
-                  </span>
-                ))}
-              </span>
-              <span className="splash-fade flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.5em] text-emerald-600" style={{ animationDelay: "1s" }}>
-                <span className="h-px w-6 bg-emerald-500/50" />
-                Exports
-                <span className="h-px w-6 bg-emerald-500/50" />
-              </span>
-              <span className="splash-fade mt-3 text-sm text-muted-foreground" style={{ animationDelay: "1.25s" }}>
-                Nurtured by Nature, Delivered to the World.
-              </span>
-            </div>
+            <motion.div
+              exit={{ opacity: 0, y: -40 }}
+              transition={{ duration: 0.35, ease: "easeIn" }}
+              className="relative flex h-[calc(100%-5rem)] flex-col items-center justify-center gap-12 px-6 sm:gap-14"
+            >
+              {/* the logo lockup (560:192, as public/logo.png), built from its parts */}
+              <div aria-hidden className="relative aspect-[560/192] w-[min(19rem,78vw)] sm:w-[25rem] lg:w-[28rem]">
+                {/* lets the preload scanner fetch the sprite straight from the HTML (the layers
+                    below only use it as a CSS background, which would be found later) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={SPRITE} alt="" fetchPriority="high" className="hidden" />
+                <div className="splash-mark">
+                  <span className="splash-layer splash-arc-green" />
+                  <span className="splash-layer splash-arc-orange" />
+                  <span className="splash-layer splash-letters" />
+                  <span className="splash-layer splash-sprout" />
+                  <span className="splash-layer splash-leaves" />
+                </div>
+                <span className="splash-layer splash-name" />
+                <span className="splash-layer splash-exports" />
+              </div>
+
+              <div className="flex flex-col items-center gap-5 text-center">
+                <span aria-hidden className="splash-progress relative h-px w-36 overflow-hidden bg-border" />
+                <span className="splash-tagline text-[0.8125rem] tracking-wide text-muted-foreground sm:text-sm">
+                  Nurtured by Nature, Delivered to the World.
+                </span>
+              </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
