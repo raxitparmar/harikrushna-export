@@ -8,7 +8,7 @@ import { useJourney } from "../context";
 import { Box, COL, GEO, SoftBox, Strut, mat, rng } from "../kit";
 import { CONTAINER, SEA_Y } from "../timeline";
 import { railingTexture, windowsTexture } from "../textures";
-import { hullGrime } from "../realism";
+import { CUTOUT, foamMaterial, hullGrime } from "../realism";
 import { YARD_COLORS, cargoMaterial } from "./port";
 
 const HALF_L = 36;
@@ -134,7 +134,7 @@ function House({ white }: { white: THREE.Material }) {
       const t = railingTexture();
       t.repeat.set(len / 2.4, 1);
       // alpha-to-coverage (MSAA) keeps the thin rails from vanishing in the distant mips
-      return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.05, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.6 });
+      return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.05, ...CUTOUT, side: THREE.DoubleSide, roughness: 0.6 });
     };
     return { front, sideA, sideB, railLong: rail(13.9), railShort: rail(7.9) };
   }, []);
@@ -163,38 +163,65 @@ function House({ white }: { white: THREE.Material }) {
   );
 }
 
-function Wake() {
-  const { state } = useJourney();
-  const ref = useRef<THREE.Mesh>(null);
-  const material = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 128;
-    const g = c.getContext("2d")!;
-    const r = rng(9);
-    g.clearRect(0, 0, 256, 128);
-    // V-shaped foam: narrow at the stern (right edge), widening and fading to the left
-    for (let i = 0; i < 2600; i++) {
-      const u = r();
-      const spread = 8 + (1 - u) * 56;
-      const edge = r() < 0.6;
-      const v = 64 + (r() < 0.5 ? -1 : 1) * (edge ? spread * (0.85 + r() * 0.15) : r() * spread * 0.5);
-      g.fillStyle = `rgba(255,255,255,${(0.12 + r() * 0.5) * Math.pow(u, 0.7)})`;
-      g.beginPath();
-      g.arc(u * 256, v, 0.8 + r() * 2.4, 0, Math.PI * 2);
-      g.fill();
+/** A ribbon on the water around the hull: u runs bow (0) → stern (1), v from the plating outwards. */
+function washGeometry() {
+  const outline = hullShape().getSpacedPoints(160);
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const RINGS = [0, 0.35, 1];
+  outline.forEach((pt, i) => {
+    const a = outline[(i + outline.length - 1) % outline.length], b = outline[(i + 1) % outline.length];
+    const tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
+    const aft = THREE.MathUtils.clamp((HALF_L + 1 - pt.x) / (HALF_L * 2), 0, 1);
+    const width = 1.6 + aft * 3.2;
+    for (const r of RINGS) {
+      // the outline runs anticlockwise, so its outward normal is (ty, -tx)
+      pos.push(pt.x + (ty / l) * (r * width - 0.15), 0.1, -(pt.y - (tx / l) * (r * width - 0.15)));
+      uv.push(aft, r);
     }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 });
+  });
+  const n = RINGS.length;
+  for (let i = 0; i < outline.length - 1; i++)
+    for (let r = 0; r < n - 1; r++) {
+      const p = i * n + r;
+      idx.push(p, p + 1, p + n, p + 1, p + n + 1, p + n);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+
+const FOAM_DAY = new THREE.Color("#f3f7f8");
+const FOAM_DUSK = new THREE.Color("#f5cfa6");
+
+/** White water: wash along the plating, the bow wave, and the V-shaped wake astern. */
+function Foam() {
+  const { state } = useJourney();
+  const a = useMemo(() => {
+    const wash = foamMaterial("float bow = 1.0 - smoothstep( 0.0, 0.16, vUv.x ); return ( 1.0 - vUv.y ) * ( 0.62 + 0.45 * bow + 0.2 * vUv.x );");
+    wash.material.side = THREE.DoubleSide;
+    const wake = foamMaterial(
+      // two spreading arms and a churned core, dying away with distance
+      `float s = abs( vUv.y - 0.5 ) * 2.0, spread = mix( 1.0, 0.34, vUv.x ), d = s / spread;
+       float arms = exp( -pow( ( d - 0.82 ) / 0.13, 2.0 ) ) * 0.85, core = ( 1.0 - smoothstep( 0.1, 0.55, d ) ) * ( 0.25 + 0.75 * vUv.x * vUv.x );
+       return max( arms, core ) * pow( vUv.x, 0.65 ) * smoothstep( 1.0, 0.985, vUv.x );`,
+    );
+    const length = 130;
+    const trail = new THREE.PlaneGeometry(length, 40, 48, 8).rotateX(-Math.PI / 2).translate(-HALF_L - length / 2 + 1.5, 0.1, 0);
+    return { wash, wake, hull: washGeometry(), trail };
   }, []);
   useFrame(() => {
-    if (ref.current) material.opacity = Math.min(0.9, state.ship.speed * 1.1);
+    const { speed } = state.ship;
+    for (const f of [a.wash, a.wake]) f.uniforms.uTint.value.copy(FOAM_DAY).lerp(FOAM_DUSK, state.dusk);
+    a.wash.uniforms.uStrength.value = 0.28 + 0.72 * Math.min(1, speed * 1.2); // slop against the quay when berthed
+    a.wake.uniforms.uStrength.value = Math.min(1, speed * 1.1);
   });
   return (
-    <mesh ref={ref} material={material} rotation={[-Math.PI / 2, 0, 0]} position={[-HALF_L - 38, 0.12, 0]}>
-      <planeGeometry args={[80, 26]} />
-    </mesh>
+    <>
+      <mesh geometry={a.hull} material={a.wash.material} renderOrder={2} />
+      <mesh geometry={a.trail} material={a.wake.material} renderOrder={1} />
+    </>
   );
 }
 
@@ -246,7 +273,7 @@ export function Ship() {
       {/* bow mast + forecastle */}
       <Box m={white} s={[6, 1.2, 9]} position={[31, DECK_Y + 0.6, 0]} />
       <Strut a={[30, DECK_Y + 1.2, 0]} b={[30, DECK_Y + 9, 0]} r={0.14} c="#e0e0da" />
-      <Wake />
+      <Foam />
     </group>
   );
 }

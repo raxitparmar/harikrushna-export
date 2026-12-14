@@ -1,22 +1,140 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { Children, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 
 import { JourneyContext, type JourneyRefs } from "./context";
+import { loadPhotos, photos } from "./photos";
 import { cameraAt, computeState, createState, type CameraFrame } from "./timeline";
 import { Forklift, HarikrushnaContainer, Truck } from "./models/truck";
-import { Crops, Ground, Hills, KmStones, Packhouse, PowerLine, RoadSigns, Trees, Turbines, Village } from "./models/landscape";
+import { Breeze, Crops, Ground, Hills, KmStones, Packhouse, PowerLine, RoadsideGrass, RoadSigns, Trees, Turbines, Village } from "./models/landscape";
 import { ContainerYard, Crane, LightTowers, Quay } from "./models/port";
 import { Gulls, Ship } from "./models/ship";
-import { CargoPlane, Ocean, SkyDome, SUN_DIR } from "./models/sky";
+import { CargoPlane } from "./models/plane";
+import { Ocean, SkyDome, SUN_DIR } from "./models/sky";
+
+// start fetching with the code itself, while the entry splash is still playing
+if (typeof window !== "undefined") loadPhotos().catch(() => {});
 
 const BASE_FOV = 34;
 const SUN_INTENSITY = 3.5;
 const SUN_DAY = new THREE.Color("#ffe4bd");
 const SUN_EVE = new THREE.Color("#ffb877");
+const SUN_DUSK = new THREE.Color("#ff9d55");
+
+/** How long scene setup may hold the main thread before letting the browser paint (ms). */
+const SLICE_MS = 10;
+
+/** Returns a `breathe()` that waits for the next painted frame, but only once a slice is used up. */
+function createSlicer() {
+  let start = performance.now();
+  return async () => {
+    if (performance.now() - start < SLICE_MS) return;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    start = performance.now();
+  };
+}
+
+/**
+ * Mounts its children one by one, letting the browser paint in between. Building the whole
+ * world in one go blocks the page for most of a second (longer on phones), which froze the
+ * entry splash mid-animation.
+ */
+function Staged({ children, onDone }: { children: ReactNode; onDone: () => void }) {
+  const parts = Children.toArray(children);
+  const total = parts.length;
+  const [count, setCount] = useState(1);
+  const [breathe] = useState(createSlicer);
+  useEffect(() => {
+    let alive = true;
+    breathe().then(() => {
+      if (!alive) return;
+      if (count < total) setCount(count + 1);
+      else onDone();
+    });
+    return () => {
+      alive = false;
+    };
+  }, [count, total, onDone, breathe]);
+  return <>{parts.slice(0, count)}</>;
+}
+
+/** Waits, without blocking the page, until the GPU has worked through everything queued so far. */
+async function gpuIdle(ctx: WebGL2RenderingContext, alive: () => boolean) {
+  const sync = ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!sync) return;
+  ctx.flush();
+  const giveUp = performance.now() + 2000;
+  while (alive() && performance.now() < giveUp && ctx.getSyncParameter(sync, ctx.SYNC_STATUS) !== ctx.SIGNALED) {
+    await new Promise((resolve) => setTimeout(resolve, 8));
+  }
+  ctx.deleteSync(sync);
+}
+
+/**
+ * Compiles shaders in the background and uploads textures in short slices, so the first real
+ * frame is cheap. Nothing is drawn until this has finished (see `frameloop` below).
+ */
+function WarmUp({ onDone }: { onDone: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    let alive = true;
+    const breathe = createSlicer();
+    (async () => {
+      // the photos sit in shader uniforms, where the search below can't see them
+      const textures = new Set<THREE.Texture>(Object.values(photos));
+      for (const child of [...scene.children]) {
+        // lights come from `scene`; passing one as the object too would count it twice
+        if ((child as THREE.Light).isLight) continue;
+        gl.compile(child, camera, scene);
+        child.traverse((o) => {
+          const m = (o as THREE.Mesh).material;
+          for (const material of Array.isArray(m) ? m : m ? [m] : []) {
+            for (const v of Object.values(material)) {
+              if (v instanceof THREE.Texture && v.image && !(v as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) textures.add(v);
+            }
+          }
+        });
+        await breathe();
+        if (!alive) return;
+      }
+      for (const t of textures) {
+        gl.initTexture(t);
+        await breathe();
+        if (!alive) return;
+      }
+      await gl.compileAsync(scene, camera);
+      await gpuIdle(gl.getContext() as WebGL2RenderingContext, () => alive);
+      // a program's first use reads its uniforms back from the GPU (several ms each); do that
+      // here in slices rather than for every program at once in the first frame
+      for (const program of gl.info.programs ?? []) {
+        if (!alive) return;
+        (program as unknown as { getUniforms(): unknown }).getUniforms();
+        await breathe();
+      }
+      if (alive) onDone();
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [gl, scene, camera, onDone]);
+  return null;
+}
+
+/** Reports back once the first frame is on screen. */
+function FirstFrame({ onDrawn }: { onDrawn: () => void }) {
+  const sent = useRef(false);
+  useFrame(() => {
+    if (sent.current) return;
+    sent.current = true;
+    requestAnimationFrame(onDrawn);
+  });
+  return null;
+}
 
 /** Lowers the pixel ratio in steps if the device can't keep frames smooth. */
 function AdaptiveResolution() {
@@ -72,10 +190,11 @@ function Rig({ progress, refs }: { progress: MotionValue<number>; refs: JourneyR
     const p = smoothP.current;
 
     const s = computeState(refs.state, p, state.clock.elapsedTime, refs.calm);
-    cameraAt(p, s, frame);
+    const aspect = size.width / Math.max(1, size.height);
+    const wide = aspect >= 1.05;
+    cameraAt(p, s, frame, !wide);
 
     const cam = camera as THREE.PerspectiveCamera;
-    const aspect = size.width / Math.max(1, size.height);
     // keep roughly the same horizontal framing on narrow screens
     const wantH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * 1.6;
     let tanV = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
@@ -99,7 +218,6 @@ function Rig({ progress, refs }: { progress: MotionValue<number>; refs: JourneyR
     if (Math.abs(cam.fov - fov) > 0.01) cam.fov = fov;
 
     // push the subject sideways (wide) or up/down (portrait) to leave room for the copy
-    const wide = aspect >= 1.05;
     const ox = wide ? -frame.sx * size.width : 0;
     const oy = wide ? 0 : frame.sy * size.height;
     cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height);
@@ -111,11 +229,19 @@ function Rig({ progress, refs }: { progress: MotionValue<number>; refs: JourneyR
       sun.current.position.copy(target).addScaledVector(sunDir, 70);
       sun.current.target.position.copy(target);
       sun.current.target.updateMatrixWorld();
-      sun.current.color.copy(SUN_DAY).lerp(SUN_EVE, s.sunset);
-      sun.current.intensity = SUN_INTENSITY - s.sunset * 0.9;
+      sun.current.color.copy(SUN_DAY).lerp(SUN_EVE, s.sunset).lerp(SUN_DUSK, s.dusk);
+      sun.current.intensity = SUN_INTENSITY - s.sunset * 0.9 - s.dusk * 0.7;
+      // the low sun stretches the ship's shadow far across the water
+      const reach = Math.round(130 + s.dusk * 270);
+      const shadowCam = sun.current.shadow.camera;
+      if (shadowCam.far !== reach) {
+        shadowCam.far = reach;
+        shadowCam.updateProjectionMatrix();
+      }
     }
     if (hemi.current) hemi.current.intensity = 0.2 - s.sunset * 0.06;
-    scene.environmentIntensity = 0.62 - s.sunset * 0.12;
+    // looking into the low sun, the ship shows its shaded side: let the sky fill it
+    scene.environmentIntensity = 0.58 - s.sunset * 0.06 + s.dusk * 0.36;
   }, -1);
 
   const mobile = size.width < 768;
@@ -142,36 +268,43 @@ function Rig({ progress, refs }: { progress: MotionValue<number>; refs: JourneyR
   );
 }
 
-function World({ progress, calm }: { progress: MotionValue<number>; calm: boolean }) {
+function World({ progress, calm, onReady }: { progress: MotionValue<number>; calm: boolean; onReady: () => void }) {
   const refs = useMemo<JourneyRefs>(() => ({ state: createState(), calm }), [calm]);
+  const [built, setBuilt] = useState(false);
+  const onBuilt = useCallback(() => setBuilt(true), []);
   return (
     <JourneyContext.Provider value={refs}>
       <Rig progress={progress} refs={refs} />
       <AdaptiveResolution />
       <fog attach="fog" args={["#f7ead7", 170, 980]} />
-      <SkyDome />
-      <Ocean />
-      <Ground />
-      <Hills />
-      <Trees />
-      <Crops />
-      <Turbines />
-      <Village />
-      <KmStones />
-      <RoadSigns />
-      <PowerLine />
-      <Packhouse />
-      <Truck />
-      <HarikrushnaContainer />
-      <Forklift />
-      <Quay />
-      <Crane live />
-      <Crane x={PORT_SIDE} />
-      <ContainerYard />
-      <LightTowers />
-      <Ship />
-      <Gulls />
-      <CargoPlane />
+      {built && <WarmUp onDone={onReady} />}
+      <Staged onDone={onBuilt}>
+        <SkyDome />
+        <Ocean />
+        <Ground />
+        <Hills />
+        <Trees />
+        <Crops />
+        <RoadsideGrass />
+        <Breeze />
+        <Turbines />
+        <Village />
+        <KmStones />
+        <RoadSigns />
+        <PowerLine />
+        <Packhouse />
+        <Truck />
+        <HarikrushnaContainer />
+        <Forklift />
+        <Quay />
+        <Crane live />
+        <Crane x={PORT_SIDE} />
+        <ContainerYard />
+        <LightTowers />
+        <Ship />
+        <Gulls />
+        <CargoPlane />
+      </Staged>
     </JourneyContext.Provider>
   );
 }
@@ -182,28 +315,48 @@ export default function JourneyScene({
   progress,
   active,
   calm,
-  onReady,
 }: {
   progress: MotionValue<number>;
   active: boolean;
   calm: boolean;
-  onReady?: () => void;
 }) {
+  const [loaded, setLoaded] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    let alive = true;
+    // one more try if the network hiccuped; failing that, the still of the opening frame stays up
+    loadPhotos()
+      .catch(() => loadPhotos())
+      .then(
+        () => alive && setLoaded(true),
+        () => {},
+      );
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <Canvas
-      shadows
-      frameloop={active ? "always" : "never"}
+      // PCF. Plain `shadows` asks for the deprecated soft type, which three swaps for PCF on the
+      // first frame, discarding every shader WarmUp has just compiled.
+      shadows="percentage"
+      frameloop={ready && active ? "always" : "never"}
       dpr={[1, 1.5]}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ fov: BASE_FOV, near: 0.5, far: 3000, position: [10, 6, 25] }}
       onCreated={({ gl }) => {
-        gl.toneMappingExposure = 1.02;
-        onReady?.();
+        gl.toneMappingExposure = 0.92;
+        // reading back every shader log stalls on the GPU; only worth it while developing
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       }}
-      style={{ position: "absolute", inset: 0 }}
+      // fades in over the sky poster once there is something to show
+      style={{ position: "absolute", inset: 0, opacity: drawn ? 1 : 0, transition: "opacity 700ms ease-out" }}
       aria-hidden
     >
-      <World progress={progress} calm={calm} />
+      {loaded && <World progress={progress} calm={calm} onReady={onReady} />}
+      <FirstFrame onDrawn={() => setDrawn(true)} />
     </Canvas>
   );
 }

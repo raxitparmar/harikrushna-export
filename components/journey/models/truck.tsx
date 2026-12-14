@@ -8,7 +8,7 @@ import { useJourney } from "../context";
 import { Box, COL, Cyl, GEO, RBox, Strut, mat, paint } from "../kit";
 import { CONTAINER } from "../timeline";
 import { containerDoorTexture, containerSideTexture, corrugationNormal, signTexture } from "../textures";
-import { contactShadowMaterial, tyreTexture } from "../realism";
+import { contactShadowMaterial, RIG_X, roadDust, tyreTexture } from "../realism";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -174,6 +174,7 @@ export function Truck() {
   useFrame(() => {
     if (!root.current) return;
     root.current.position.x = state.truckX;
+    RIG_X.value = state.truckX;
     for (const w of wheels.current) w.g.rotation.z = -state.wheelDist / w.r;
     // a touch of cab sway while moving
     if (cab.current) cab.current.rotation.x = Math.sin(state.time * 9) * 0.004 * state.truckSpeed;
@@ -182,9 +183,10 @@ export function Truck() {
   const steelDark = mat("#2b3033", { rough: 0.6, metal: 0.4 });
   const chrome = mat("#dfe3e4", { rough: 0.2, metal: 0.9 });
   const glass = mat("#16232b", { rough: 0.04, metal: 0.9, side: THREE.DoubleSide });
-  const cabWhite = paint(COL.white, 0.3);
-  const cabGreen = paint(COL.green700, 0.34);
-  const cabSaffron = paint(COL.saffron, 0.34);
+  const { cabWhite, cabGreen, cabSaffron } = useMemo(
+    () => ({ cabWhite: roadDust(paint(COL.white, 0.3)), cabGreen: roadDust(paint(COL.green700, 0.34)), cabSaffron: roadDust(paint(COL.saffron, 0.34)) }),
+    [],
+  );
   const contactShadow = useMemo(() => contactShadowMaterial(0.5), []);
   const plastic = mat("#1e2224", { rough: 0.65 });
   const visor = mat("#20262a", { rough: 0.3, metal: 0.4 });

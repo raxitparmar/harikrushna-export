@@ -7,8 +7,9 @@ import { useFrame } from "@react-three/fiber";
 import { useJourney } from "../context";
 import { Box, COL, GEO, type Part, mat, mergeParts, rng } from "../kit";
 import { COAST_X } from "../timeline";
-import { facadeSignTexture, fieldsTexture, roadTexture, signTexture } from "../textures";
-import { addGroundDetail, detailTexture, leafClusterTexture, leafCrownGeometry, leafMaterials, sharedDetailTexture, weathered } from "../realism";
+import { corrugationNormal, facadeSignTexture, fieldsTexture, roadTexture, signTexture } from "../textures";
+import { photos } from "../photos";
+import { addGroundDetail, addGroundPhoto, CUTOUT, leafCrownGeometry, leafMaterials, sharedDetailTexture, weathered, WIND } from "../realism";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Pallet } from "./truck";
 
@@ -19,10 +20,9 @@ const ROAD_X1 = 275;
 
 export function Ground() {
   const mats = useMemo(() => {
-    const detail = detailTexture();
-    const fieldsMat = addGroundDetail(new THREE.MeshStandardMaterial({ roughness: 1 }), detail, { fine: 1.4, mid: 8, coarse: 60, strength: 1.45 });
-    const vergeMat = addGroundDetail(new THREE.MeshStandardMaterial({ color: "#b3a77d", roughness: 1 }), detail, { fine: 1.2, mid: 5, coarse: 40, strength: 1.2 });
-    const roadMat = addGroundDetail(new THREE.MeshStandardMaterial({ roughness: 0.9 }), detail, { fine: 0.8, mid: 6, coarse: 45, strength: 0.18 });
+    const fieldsMat = addGroundPhoto(new THREE.MeshStandardMaterial({ color: "#d3c8b2", roughness: 1 }), { photo: photos.soil, tile: 3.2, bump: 0.9, grass: true });
+    const vergeMat = addGroundPhoto(new THREE.MeshStandardMaterial({ color: "#a58d68", roughness: 1 }), { photo: photos.verge, tile: 2.4, fade: [6.1, 7.5] });
+    const roadMat = addGroundPhoto(new THREE.MeshStandardMaterial({ color: "#fff3e2", roughness: 0.95 }), { photo: photos.asphalt, tile: 3, bump: 0.7, grain: 0.8, sand: 3.95 });
     return { fieldsMat, vergeMat, roadMat };
   }, []);
   const fields = useMemo(() => {
@@ -94,11 +94,11 @@ export function Trees() {
   const crowns = useRef<THREE.InstancedMesh>(null);
   const shadowCrowns = useRef<THREE.InstancedMesh>(null);
   const assets = useMemo(() => {
-    const { leaf, depth } = leafMaterials(leafClusterTexture());
+    const { leaf, depth } = leafMaterials(photos.leaves);
     return {
-      crown: leafCrownGeometry(78, 4),
+      crown: leafCrownGeometry(84, 4, { lobed: true }),
       // cheaper stand-in drawn only by the sun's shadow camera (layer 1)
-      shadowCrown: leafCrownGeometry(20, 4, 1.7),
+      shadowCrown: leafCrownGeometry(24, 4, { lobed: true, size: 1.6 }),
       trunk: trunkGeometry(),
       leaf,
       depth,
@@ -108,8 +108,8 @@ export function Trees() {
   const items = useMemo(() => {
     const r = rng(11);
     const out: { x: number; z: number; s: number; c: THREE.Color; kind: number }[] = [];
-    // neem, babool and mango greens — slightly dusty, as in Saurashtra
-    const greens = ["#6f8d43", "#5f7e3b", "#7c9850", "#577437", "#86a057", "#4f6d33", "#6a8a4a"];
+    // tints over the photographed leaves: neem, babool and mango, some dustier than others
+    const greens = ["#b4bfa6", "#9db08f", "#bdb994", "#8ba083", "#c2bd98", "#7f9479", "#a8b59b"];
     // roadside neem rows
     for (let x = ROAD_X0 + 4; x < COAST_X - 8; x += 7 + r() * 6) {
       if (r() < 0.25) continue;
@@ -174,13 +174,13 @@ export function Trees() {
 export function Crops() {
   const ref = useRef<THREE.InstancedMesh>(null);
   const assets = useMemo(() => {
-    const { leaf } = leafMaterials(leafClusterTexture());
-    return { geo: leafCrownGeometry(9, 12), leaf };
+    const { leaf } = leafMaterials(photos.crop);
+    return { geo: leafCrownGeometry(9, 12, { size: 1.15, upward: 0.65 }), leaf };
   }, []);
   const items = useMemo(() => {
     const r = rng(61);
     const out: { x: number; z: number; s: number; c: THREE.Color }[] = [];
-    const greens = ["#6d8f3e", "#7a9a45", "#5f8338", "#86a24f", "#6a8a3a"];
+    const greens = ["#a9b893", "#b8b88e", "#93a884", "#b1b187", "#9cae8c"];
     // plots along both sides of the road; every third plot is left bare / stubble
     const plots: { x0: number; w: number; z0: number; z1: number }[] = [];
     let k = 0;
@@ -226,6 +226,96 @@ export function Crops() {
     ref.current!.computeBoundingSphere();
   }, [items]);
   return <instancedMesh ref={ref} args={[assets.geo, assets.leaf, items.length]} receiveShadow />;
+}
+
+// ---------------------------------------------------------------- roadside grass
+
+/** Moves the shared wind clock that stirs the leaves and the grass. */
+export function Breeze() {
+  const { calm } = useJourney();
+  useFrame((_, dt) => {
+    if (!calm) WIND.value += Math.min(dt, 0.1);
+  });
+  return null;
+}
+
+/** Two crossed cards per tuft; each instance picks one of the four tufts in the photo strip. */
+function tuftGeometry() {
+  const a = new THREE.PlaneGeometry(1, 1).translate(0, 0.47, 0);
+  const b = a.clone().rotateY(Math.PI / 2);
+  const g = mergeGeometries([a, b])!;
+  // lit like the ground it grows from, whichever way the card faces
+  const n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  return g;
+}
+
+function tuftMaterial() {
+  const m = new THREE.MeshStandardMaterial({ map: photos.tufts, alphaTest: 0.36, ...CUTOUT, roughness: 1, side: THREE.DoubleSide });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uWind = WIND;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float tuft;\nuniform float uWind;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv = vec2( ( vMapUv.x + tuft ) * 0.25, 1.0 - vMapUv.y );")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        {
+          vec2 at = instanceMatrix[3].xz;
+          float bend = position.y * position.y;
+          transformed.x += ( sin( uWind * 1.6 + at.x * 0.35 + at.y * 0.2 ) * 0.09 + sin( uWind * 4.1 + at.x * 2.0 ) * 0.025 ) * bend;
+        }`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <normal_fragment_begin>", "float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;")
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularF90 = 0.2;");
+  };
+  m.customProgramCacheKey = () => "grass-tufts";
+  return m;
+}
+
+/** Wild grass along the verges and field edges, in drifts rather than an even carpet. */
+export function RoadsideGrass() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const assets = useMemo(() => {
+    const r = rng(83);
+    const items: { x: number; z: number; s: number; rot: number; kind: number; c: THREE.Color }[] = [];
+    const tints = ["#ffffff", "#f3ead0", "#e9e2bd", "#dfe6c8", "#fff3d2"];
+    const add = (x: number, z: number, s: number) =>
+      items.push({ x, z, s, rot: r() * Math.PI, kind: Math.floor(r() * 4), c: new THREE.Color(tints[Math.floor(r() * tints.length)]).multiplyScalar(0.8 + r() * 0.3) });
+    for (const side of [1, -1]) {
+      for (let x = ROAD_X0; x < COAST_X - 4; x += 0.16) {
+        // drifts: long stretches thin out to bare sand and back
+        const density = 0.45 + 0.4 * Math.sin(x * 0.21 + side) + 0.25 * Math.sin(x * 0.67 + side * 2);
+        if (r() > density) continue;
+        if (side < 0 && x > -45 && x < -2) continue; // packhouse yard
+        add(x + r() * 0.2, side * (5.9 + Math.pow(r(), 0.7) * 2.9), 0.34 + r() * 0.42);
+      }
+    }
+    // weeds between the crops and over the bare plots
+    for (let i = 0; i < 900; i++) {
+      const x = ROAD_X0 + r() * (COAST_X - ROAD_X0 - 6);
+      const z = 8.8 + Math.pow(r(), 1.3) * 22;
+      add(x, z, 0.26 + r() * 0.34);
+    }
+    const geo = tuftGeometry();
+    geo.setAttribute("tuft", new THREE.InstancedBufferAttribute(new Float32Array(items.map((i) => i.kind)), 1));
+    return { geo, items, material: tuftMaterial() };
+  }, []);
+  useLayoutEffect(() => {
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    assets.items.forEach((t, i) => {
+      m.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(up, t.rot), new THREE.Vector3(t.s * 1.15, t.s, t.s * 1.15));
+      ref.current!.setMatrixAt(i, m);
+      ref.current!.setColorAt(i, t.c);
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+    if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+    ref.current!.computeBoundingSphere();
+  }, [assets]);
+  return <instancedMesh ref={ref} args={[assets.geo, assets.material, assets.items.length]} receiveShadow />;
 }
 
 // ---------------------------------------------------------------- wind turbines (Saurashtra wind belt)
@@ -555,7 +645,15 @@ export function Packhouse() {
   const cz = (Z0 + Z1) / 2;
   const depth = Z1 - Z0;
   const wall = weathered("#ece6d8", 0.9);
-  const roof = mat(COL.green800, { rough: 0.6, metal: 0.2 });
+  const { yard, roof } = useMemo(() => {
+    // trapezoidal roof sheeting, ribs running down the slope
+    const ribs = corrugationNormal();
+    ribs.repeat.set(46, 1);
+    return {
+      yard: addGroundPhoto(new THREE.MeshStandardMaterial({ color: "#b9b3a5", roughness: 0.95 }), { photo: photos.concrete, tile: 4.5 }),
+      roof: new THREE.MeshStandardMaterial({ color: COL.green800, roughness: 0.5, metalness: 0.25, normalMap: ribs, normalScale: new THREE.Vector2(0.8, 0.8) }),
+    };
+  }, []);
   const shutter = mat("#aeb5b8", { rough: 0.5, metal: 0.4 });
   const pitch = 0.2;
   const half = depth / 2 + 0.8;
@@ -565,7 +663,7 @@ export function Packhouse() {
       {/* yard slab */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[X, 0.015, -14]} receiveShadow>
         <planeGeometry args={[LEN + 14, 18]} />
-        <meshStandardMaterial color="#cfcabe" roughness={1} />
+        <primitive object={yard} attach="material" />
       </mesh>
       <Box m={wall} s={[LEN, HGT, depth]} position={[X, HGT / 2, cz]} />
       <Box c={COL.green700} rough={0.7} s={[LEN + 0.1, 1.1, depth + 0.1]} position={[X, 0.55, cz]} />

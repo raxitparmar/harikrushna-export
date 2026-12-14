@@ -8,7 +8,8 @@ import { useJourney } from "../context";
 import { Box, COL, Cyl, GEO, type Part, mat, mergeParts, rng, strutPart } from "../kit";
 import { COAST_X, CONTAINER, PORT_X, SEA_Y, SPREADER_PARK_Y } from "../timeline";
 import { corrugationNormal, quayTexture } from "../textures";
-import { addGroundDetail, containerGrimeTexture, sharedDetailTexture, weathered } from "../realism";
+import { photos } from "../photos";
+import { addGroundPhoto, containerGrimeTexture, weathered } from "../realism";
 
 // Real-world container liveries: weathered reds, navies, greys, white, brown.
 export const YARD_COLORS = ["#8e2f25", "#24476b", "#2d6a8e", "#6c7479", "#9aa0a3", "#2f5d3a", "#b8621d", "#d8d4c8", "#6b4430", "#7d1f1f", "#c0922c", "#3a3f44", "#1f5f8b", "#a8432c"];
@@ -46,13 +47,7 @@ export function Quay() {
   const apron = useMemo(() => {
     const t = quayTexture();
     t.repeat.set((QUAY_X1 - COAST_X) / 24, (QUAY_Z1 - QUAY_Z0) / 24);
-    const m = addGroundDetail(new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 }), sharedDetailTexture(), {
-      fine: 2.6,
-      mid: 9,
-      coarse: 55,
-      strength: 0.35,
-    });
-    return m;
+    return addGroundPhoto(new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 }), { photo: photos.concrete, tile: 5, grain: 0.8 });
   }, []);
   const railSteel = mat("#b4b8b9", { rough: 0.3, metal: 0.8 });
   const channel = mat("#55585a", { rough: 0.9 });
@@ -120,9 +115,9 @@ export function Crane({ x = PORT_X, live = false, parkZ = 6 }: { x?: number; liv
     if (spreader.current) spreader.current.position.set(0, sy, tz);
   });
 
-  const steel = mat("#e07726", { rough: 0.42, metal: 0.28 });
+  const steel = weathered("#c05a18", 0.55, false, true);
   const dark = mat("#3a3f42", { rough: 0.5, metal: 0.4 });
-  const white = mat("#f3f3ef", { rough: 0.6 });
+  const white = weathered("#e6e6e0", 0.6, false, true);
   const BOOM_Y = 29;
   // the static frame is baked into a few merged meshes (one draw call per material)
   const frame = useMemo(() => {
@@ -171,7 +166,7 @@ export function Crane({ x = PORT_X, live = false, parkZ = 6 }: { x?: number; liv
 
       {/* trolley with operator cab */}
       <group ref={trolley} position={[x, 0, live ? 0 : parkZ]}>
-        <Box m={white} s={[9.2, 1.1, 3.6]} position={[0, BOOM_Y + 1.5, 0]} />
+        <Box m={mat("#eeeee8", { rough: 0.6 })} s={[9.2, 1.1, 3.6]} position={[0, BOOM_Y + 1.5, 0]} />
         <Box m={dark} s={[2.2, 2.0, 2.0]} position={[-2.6, BOOM_Y - 1.6, 1.6]} />
         <Box c={COL.glass} metal={0.5} rough={0.15} s={[2.24, 1.2, 1.6]} position={[-2.6, BOOM_Y - 1.7, 1.5]} shadow={false} />
       </group>

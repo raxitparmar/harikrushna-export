@@ -1,52 +1,154 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 
 import { useJourney } from "../context";
-import { Box, COL, GEO, mat } from "../kit";
-import { waterNormalTexture } from "../realism";
-import { COAST_X, SEA_Y } from "../timeline";
+import { photos, SKY_PHOTO } from "../photos";
+import { SEA_TIME, SWELL_GLSL, waterNormalTexture } from "../realism";
+import { COAST_X, SEA_Y, SUN_DAY, SUN_DUSK } from "../timeline";
 
-// Atmospheric haze at the horizon: day → golden hour as the ship heads out.
-export const HAZE_DAY = new THREE.Color("#d3d9d8");
-export const HAZE_EVE = new THREE.Color("#e2b893");
+// Haze at the horizon, matched to the bottom of the sky photographs: day → evening as the ship heads
+// out → golden hour, gold around the sun and dusty rose away from it.
+const HAZE_DAY = new THREE.Color("#d9e2e6");
+const HAZE_EVE = new THREE.Color("#e2d3c4");
+const HAZE_DUSK = new THREE.Color("#c9ab95");
+const HAZE_DUSK_SUN = new THREE.Color("#ffdf9b");
 
-export const SUN_DIR = new THREE.Vector3(-0.72, 0.5, 0.42).normalize();
+export const SUN_DIR = new THREE.Vector3(...SUN_DAY).normalize();
 
 // ---------------------------------------------------------------- physical sky + image-based lighting
 
-/** three.js physical sky (Preetham scattering + procedural clouds) with a haze band that matches the fog. */
-function makeSky(forEnv: boolean) {
+/**
+ * Horizon haze shared by the sky and the sea, so the two dissolve into each other without a line.
+ * The colours are display values: fog is mixed in after tone mapping, so the sky has to do the same.
+ */
+const HORIZON = {
+  uDusk: { value: 0 },
+  uSunAz: { value: new THREE.Vector2(1, 0) },
+  uHaze: { value: new THREE.Color() },
+  uHazeSun: { value: new THREE.Color() },
+};
+const HORIZON_GLSL = /* glsl */ `
+  uniform float uDusk;
+  uniform vec2 uSunAz;
+  uniform vec3 uHaze;
+  uniform vec3 uHazeSun;
+  vec3 horizonHaze( vec2 xz ) {
+    float a = clamp( dot( normalize( xz ), uSunAz ), 0.0, 1.0 );
+    return mix( uHaze, uHazeSun, a * a * a * a );
+  }
+`;
+
+const azimuth = (x: number, z: number) => Math.atan2(z, x) / (Math.PI * 2) + 0.5;
+
+/**
+ * The visible sky: two photographed panoramas, each turned so that its sun stands where the scene's
+ * does. Shown as they are, without tone mapping.
+ */
+function makePhotoSky() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      ...HORIZON,
+      uDay: { value: photos.skyDay },
+      uDuskSky: { value: photos.skyDusk },
+      uYaw: { value: new THREE.Vector2(SKY_PHOTO.sunU - azimuth(SUN_DAY[0], SUN_DAY[2]), SKY_PHOTO.sunU - azimuth(SUN_DUSK[0], SUN_DUSK[2])) },
+      uDrift: { value: 0 },
+      uSunset: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        // centred on the camera, at the far plane
+        gl_Position = ( projectionMatrix * vec4( mat3( viewMatrix ) * position, 1.0 ) ).xyww;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vDir;
+      uniform sampler2D uDay;
+      uniform sampler2D uDuskSky;
+      uniform vec2 uYaw;
+      uniform float uDrift;
+      uniform float uSunset;
+      ${HORIZON_GLSL}
+      const float LOW = ${SKY_PHOTO.low.toFixed(1)};
+      const float HIGH = ${SKY_PHOTO.high.toFixed(1)};
+      void main() {
+        vec3 dir = normalize( vDir );
+        float elevation = degrees( asin( clamp( dir.y, -1.0, 1.0 ) ) );
+        float v = 1.0 - ( elevation - LOW ) / ( HIGH - LOW );
+        float u = atan( dir.z, dir.x ) / 6.2831853 + 0.5;
+        // the photos stop at 50°: settle into a plain blue above
+        float top = smoothstep( HIGH - 12.0, HIGH - 1.0, elevation );
+        vec3 haze = horizonHaze( dir.xz );
+        vec3 day = mix( texture2D( uDay, vec2( u + uYaw.x + uDrift, v ) ).rgb, vec3( 0.50, 0.70, 0.89 ), top );
+        day = mix( day, day * vec3( 1.04, 0.97, 0.90 ), uSunset );
+        vec3 dusk = mix( texture2D( uDuskSky, vec2( u + uYaw.y, v ) ).rgb, vec3( 0.56, 0.62, 0.71 ), top );
+        vec3 sky = mix( day, dusk, uDusk );
+        gl_FragColor = vec4( mix( sky, haze, 1.0 - smoothstep( -0.2, mix( 4.0, 2.6, uDusk ), elevation ) ), 1.0 );
+      }`,
+    side: THREE.BackSide,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -10;
+  return mesh;
+}
+
+/**
+ * The sky that lights the scene: three.js' physical sky (Preetham scattering), which has the real
+ * brightness range a photo lacks, easing into a painted golden hour. Only ever rendered into the
+ * environment map.
+ */
+function makeLightingSky() {
   const sky = new Sky();
   const m = sky.material as THREE.ShaderMaterial;
   m.uniforms.uGain = { value: 1 };
-  m.uniforms.uHaze = { value: new THREE.Color() };
+  Object.assign(m.uniforms, HORIZON);
   m.fragmentShader = m.fragmentShader
-    .replace("uniform float time;", "uniform float time;\nuniform float uGain;\nuniform vec3 uHaze;")
+    .replace("uniform float time;", `uniform float time;\nuniform float uGain;\n${HORIZON_GLSL}`)
+    .replace("gl_FragColor = vec4( texColor, 1.0 );", "gl_FragColor = vec4( texColor * uGain, 1.0 );")
     .replace(
-      "gl_FragColor = vec4( texColor, 1.0 );",
-      `texColor *= uGain;
+      "#include <colorspace_fragment>",
+      `#include <colorspace_fragment>
+      float up = max( direction.y, 0.0 );
+      float toSun = max( cosTheta, 0.0 );
+      vec3 haze = horizonHaze( direction.xz );
+      // gold → peach → lilac → blue, with the sun glowing through
+      vec3 dusk = mix( haze, vec3( 0.97, 0.78, 0.64 ), smoothstep( 0.0, 0.09, up ) );
+      dusk = mix( dusk, vec3( 0.80, 0.77, 0.82 ), smoothstep( 0.05, 0.24, up ) );
+      dusk = mix( dusk, vec3( 0.47, 0.62, 0.78 ), smoothstep( 0.18, 0.6, up ) );
+      dusk = mix( dusk, vec3( 1.0, 0.85, 0.58 ), 0.7 * pow( toSun, 36.0 ) );
+      dusk = mix( dusk, vec3( 1.0, 0.94, 0.76 ), 0.9 * pow( toSun, 420.0 ) );
+      // display colours → light
+      dusk = pow( dusk, vec3( 2.2 ) ) * 1.15;
+      haze = pow( haze, vec3( 2.2 ) );
       float hazeK = 1.0 - smoothstep( -0.02, 0.12, direction.y );
-      texColor = mix( texColor, uHaze, hazeK );
-      gl_FragColor = vec4( texColor, 1.0 );`,
+      gl_FragColor.rgb = mix( mix( gl_FragColor.rgb, haze, hazeK ), dusk, uDusk );`,
     );
-  m.uniforms.cloudCoverage.value = forEnv ? 0 : 0.34;
-  m.uniforms.cloudDensity.value = 0.55;
-  m.uniforms.cloudElevation.value = 0.55;
-  m.uniforms.cloudScale.value = 0.00018;
-  m.uniforms.cloudSpeed.value = 0.00003;
-  sky.scale.setScalar(forEnv ? 60 : 1000);
+  m.uniforms.cloudCoverage.value = 0;
+  sky.scale.setScalar(60);
   sky.frustumCulled = false;
-  sky.renderOrder = -10;
   return sky;
 }
 
 const SKY_GAIN = 0.62;
 
-function setSkyUniforms(m: THREE.ShaderMaterial, sun: THREE.Vector3, sunset: number, haze: THREE.Color) {
+/** Horizon colours for this moment; returns the fog colour (linear) in `haze`. */
+function setHorizon(sun: THREE.Vector3, sunset: number, dusk: number, haze: THREE.Color) {
+  haze.copy(HAZE_DAY).lerp(HAZE_EVE, sunset).lerp(HAZE_DUSK, dusk);
+  HORIZON.uDusk.value = dusk;
+  HORIZON.uSunAz.value.set(sun.x, sun.z).normalize();
+  HORIZON.uHazeSun.value.copy(haze).lerp(HAZE_DUSK_SUN, dusk).convertLinearToSRGB();
+  HORIZON.uHaze.value.copy(haze).convertLinearToSRGB();
+}
+
+function setSkyUniforms(m: THREE.ShaderMaterial, sun: THREE.Vector3, sunset: number) {
   const u = m.uniforms;
   u.sunPosition.value.copy(sun);
   u.turbidity.value = THREE.MathUtils.lerp(2.4, 4.6, sunset);
@@ -54,7 +156,6 @@ function setSkyUniforms(m: THREE.ShaderMaterial, sun: THREE.Vector3, sunset: num
   u.mieCoefficient.value = THREE.MathUtils.lerp(0.0045, 0.0075, sunset);
   u.mieDirectionalG.value = THREE.MathUtils.lerp(0.78, 0.86, sunset);
   u.uGain.value = SKY_GAIN;
-  u.uHaze.value.copy(haze);
 }
 
 /**
@@ -65,11 +166,10 @@ export function SkyDome() {
   const { state, calm } = useJourney();
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
-  const sky = useMemo(() => makeSky(false), []);
+  const sky = useMemo(makePhotoSky, []);
   const env = useMemo(() => {
     const envScene = new THREE.Scene();
-    const envSky = makeSky(true);
+    const envSky = makeLightingSky();
     envScene.add(envSky);
     // the ground bounces warm, dim light back up
     const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 32), new THREE.MeshBasicMaterial({ color: "#6f7550" }));
@@ -82,34 +182,47 @@ export function SkyDome() {
   const baked = useRef<{ rt: THREE.WebGLRenderTarget | null; sun: THREE.Vector3; at: number }>({ rt: null, sun: new THREE.Vector3(), at: -1 });
   const tmp = useMemo(() => ({ sun: new THREE.Vector3(), haze: new THREE.Color() }), []);
 
-  useEffect(
-    () => () => {
-      baked.current.rt?.dispose();
-      pmrem.dispose();
-    },
-    [pmrem],
-  );
-
-  useFrame(({ clock }, dt) => {
-    sky.position.copy(camera.position);
-    tmp.sun.set(state.sun[0], state.sun[1], state.sun[2]).normalize();
-    tmp.haze.copy(HAZE_DAY).lerp(HAZE_EVE, state.sunset);
-    const m = sky.material as THREE.ShaderMaterial;
-    setSkyUniforms(m, tmp.sun, state.sunset, tmp.haze);
-    if (!calm) m.uniforms.time.value += dt;
-    if (scene.fog) scene.fog.color.copy(tmp.haze);
-
-    const b = baked.current;
-    const t = clock.elapsedTime;
-    if (!b.rt || (b.sun.angleTo(tmp.sun) > 0.004 && t - b.at > 0.12)) {
-      setSkyUniforms(env.sky.material as THREE.ShaderMaterial, tmp.sun, state.sunset, tmp.haze);
+  const bake = useCallback(
+    (sunset: number, at: number) => {
+      const b = baked.current;
+      const m = env.sky.material as THREE.ShaderMaterial;
+      setSkyUniforms(m, tmp.sun, sunset);
+      m.uniforms.showSunDisc.value = 1 - HORIZON.uDusk.value;
       const rt = pmrem.fromScene(env.scene, 0, 0.1, 500, { size: 128 });
       scene.environment = rt.texture;
       b.rt?.dispose();
       b.rt = rt;
       b.sun.copy(tmp.sun);
-      b.at = t;
-    }
+      b.at = at;
+    },
+    [env, pmrem, scene, tmp],
+  );
+
+  // First bake on mount, not on the first frame: every lit material compiles against the
+  // environment map, so it has to exist before the scene warms its shaders up.
+  useEffect(() => {
+    tmp.sun.set(state.sun[0], state.sun[1], state.sun[2]).normalize();
+    setHorizon(tmp.sun, state.sunset, state.dusk, tmp.haze);
+    bake(state.sunset, 0);
+    const b = baked.current;
+    return () => {
+      b.rt?.dispose();
+      b.rt = null;
+      pmrem.dispose();
+    };
+  }, [bake, pmrem, state, tmp]);
+
+  useFrame(({ clock }, dt) => {
+    tmp.sun.set(state.sun[0], state.sun[1], state.sun[2]).normalize();
+    setHorizon(tmp.sun, state.sunset, state.dusk, tmp.haze);
+    const u = sky.material.uniforms;
+    u.uSunset.value = state.sunset;
+    if (!calm) u.uDrift.value -= dt * 0.00006; // clouds crossing about a degree a minute
+    if (scene.fog) scene.fog.color.copy(tmp.haze);
+
+    const b = baked.current;
+    const t = clock.elapsedTime;
+    if (!b.rt || (b.sun.angleTo(tmp.sun) > 0.004 && t - b.at > 0.12)) bake(state.sunset, t);
   });
   return <primitive object={sky} />;
 }
@@ -118,7 +231,6 @@ export function SkyDome() {
 
 export function Ocean() {
   const { calm } = useJourney();
-  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
   const material = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({
       color: "#0d4556",
@@ -128,27 +240,10 @@ export function Ocean() {
       normalScale: new THREE.Vector2(0.14, 0.14),
     });
     m.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = uniforms.uTime;
+      shader.uniforms.uTime = SEA_TIME;
+      Object.assign(shader.uniforms, HORIZON);
       // long ocean swell in the geometry; the short chop lives in the ripple normals
-      const waves = /* glsl */ `
-        uniform float uTime;
-        varying float vWaveH;
-        varying vec2 vSeaXZ;
-        float waveH(vec2 p, out vec2 grad) {
-          float h = 0.0; grad = vec2(0.0);
-          vec4 W[3];
-          W[0] = vec4(0.82, 0.57, 0.095, 0.32); // dir.x, dir.y, k, amp
-          W[1] = vec4(-0.45, 0.89, 0.16, 0.16);
-          W[2] = vec4(0.3, -0.95, 0.055, 0.22);
-          for (int i = 0; i < 3; i++) {
-            vec2 d = normalize(W[i].xy);
-            float k = W[i].z; float a = W[i].w;
-            float ph = dot(d, p) * k + uTime * sqrt(9.8 * k);
-            h += a * sin(ph);
-            grad += a * k * cos(ph) * d;
-          }
-          return h;
-        }`;
+      const waves = `varying float vWaveH;\nvarying vec2 vSeaXZ;\n${SWELL_GLSL}`;
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>\n${waves}`)
         .replace(
@@ -164,7 +259,9 @@ export function Ocean() {
         )
         .replace("#include <begin_vertex>", `vec3 transformed = vec3(position); transformed.z += wH; vWaveH = wH;`);
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>\nuniform float uTime;\nvarying float vWaveH;\nvarying vec2 vSeaXZ;`)
+        .replace("#include <common>", `#include <common>\nuniform float uTime;\nvarying float vWaveH;\nvarying vec2 vSeaXZ;\n${HORIZON_GLSL}`)
+        // fade into the same horizon the sky paints, brighter towards the sun
+        .replace("#include <fog_fragment>", `gl_FragColor.rgb = mix( gl_FragColor.rgb, horizonHaze( vSeaXZ - cameraPosition.xz ), smoothstep( fogNear, fogFar, vFogDepth ) );`)
         .replace(
           "#include <color_fragment>",
           `#include <color_fragment>
@@ -180,54 +277,23 @@ export function Ocean() {
              vec3 r1 = texture2D( normalMap, sUv / 46.0 + vec2( uTime * 0.016, uTime * 0.010 ) ).xyz * 2.0 - 1.0;
              vec3 r2 = texture2D( normalMap, sUv / 19.0 + vec2( -uTime * 0.012, uTime * 0.019 ) ).xyz * 2.0 - 1.0;
              vec3 r3 = texture2D( normalMap, sUv / 170.0 + vec2( uTime * 0.005, -uTime * 0.003 ) ).xyz * 2.0 - 1.0;
-             float far = smoothstep( 120.0, 900.0, length( vViewPosition ) );
-             vec2 chop = ( r1.xy + r2.xy * 0.6 + r3.xy * 0.35 ) * normalScale * mix( 1.0, 0.35, far );
+             vec3 r4 = texture2D( normalMap, sUv / 6.3 + vec2( uTime * 0.035, -uTime * 0.028 ) ).xyz * 2.0 - 1.0;
+             // ripples smaller than a pixel only speckle: calm them down with distance
+             float dist = length( vViewPosition );
+             float far = smoothstep( 60.0, 620.0, dist );
+             vec2 chop = ( ( r1.xy + r2.xy * 0.6 ) * mix( 1.0, 0.16, far ) + r3.xy * mix( 0.35, 0.22, far ) + r4.xy * 0.75 * ( 1.0 - smoothstep( 25.0, 130.0, dist ) ) ) * normalScale;
              normal = normalize( tbn * normalize( vec3( chop, 1.0 ) ) );
            }`,
         );
     };
     return m;
-  }, [uniforms]);
+  }, []);
   useFrame((_, dt) => {
-    if (!calm) uniforms.uTime.value += dt;
+    if (!calm) SEA_TIME.value += dt;
   });
   return (
     <mesh material={material} rotation={[-Math.PI / 2, 0, 0]} position={[560, SEA_Y, -420]} receiveShadow>
       <planeGeometry args={[2400, 2000, 300, 250]} />
     </mesh>
-  );
-}
-
-// ---------------------------------------------------------------- cargo plane
-
-export function CargoPlane() {
-  const { state } = useJourney();
-  const ref = useRef<THREE.Group>(null);
-  useFrame(() => {
-    const p = state.plane;
-    const g = ref.current;
-    if (!g) return;
-    g.visible = p.visible;
-    g.position.set(p.x, p.y, p.z);
-    g.rotation.set(p.bank, p.yaw, 0.05, "YXZ");
-  });
-  const white = mat("#f4f5f3", { rough: 0.45, metal: 0.1 });
-  const grey = mat("#9aa3a7", { rough: 0.5, metal: 0.3 });
-  const trail = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthWrite: false }), []);
-  return (
-    <group ref={ref} visible={false} scale={1.3}>
-      <mesh geometry={GEO.sphere} material={white} scale={[26, 3.6, 3.6]} />
-      <Box m={white} s={[7, 0.45, 34]} position={[1, -0.6, 0]} rotation={[0, 0.0, 0]} />
-      <Box m={white} s={[4, 0.35, 12]} position={[-11.5, 0.6, 0]} />
-      <Box c={COL.saffron} rough={0.5} s={[4.8, 6, 0.4]} position={[-11.6, 3.2, 0]} rotation={[0, 0, 0.35]} />
-      <Box c={COL.green700} rough={0.5} s={[22, 0.5, 3.66]} position={[0.5, -1.2, 0]} shadow={false} />
-      <Box c={COL.glass} metal={0.4} rough={0.2} s={[1.6, 0.6, 2.2]} position={[11.6, 0.9, 0]} shadow={false} />
-      {[-11, -6, 6, 11].map((z) => (
-        <mesh key={z} geometry={GEO.cyl} material={grey} position={[2.6, -1.8, z]} rotation={[0, 0, Math.PI / 2]} scale={[1.3, 3.4, 1.3]} />
-      ))}
-      {[-11, -6, 6, 11].map((z) => (
-        <mesh key={`t${z}`} geometry={GEO.cylLow} material={trail} position={[-38, -1.8, z]} rotation={[0, 0, Math.PI / 2]} scale={[0.5, 76, 0.5]} />
-      ))}
-    </group>
   );
 }

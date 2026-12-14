@@ -58,7 +58,7 @@ export function mat(
       roughness: opts.rough ?? 0.7,
       metalness: opts.metal ?? 0,
       flatShading: opts.flat ?? false,
-      emissive: opts.emissive ? new THREE.Color(opts.emissive) : undefined,
+      emissive: opts.emissive ?? "#000000",
       emissiveIntensity: opts.ei ?? 0,
       side: opts.side ?? THREE.FrontSide,
     });
@@ -75,7 +75,7 @@ export function paint(color: string, rough = 0.38) {
     m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.08, clearcoat: 1, clearcoatRoughness: 0.12 });
     matCache.set(key, m);
   }
-  return m;
+  return m as THREE.MeshPhysicalMaterial;
 }
 
 // ---------------------------------------------------------------- primitives

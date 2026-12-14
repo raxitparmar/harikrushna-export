@@ -28,6 +28,7 @@ import {
 import company from "@/data/company.json";
 import processSteps from "@/data/process.json";
 import quality from "@/data/quality.json";
+import { afterSplash } from "@/lib/splash";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CHAPTER_WINDOWS, TRACKER_STOPS } from "./timeline";
@@ -119,14 +120,15 @@ function ChapterCard({ chapter, progress }: { chapter: Chapter; progress: Motion
   const style = useWindow(progress, chapter.id);
   const Icon = chapter.icon;
   return (
-    <motion.div
-      style={style}
+    // The wrapper places the card (centred below the navbar) and the inner element animates it:
+    // framer writes the whole transform, so a translate utility on the same element would be lost.
+    <div
       className={cn(
-        "absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 md:inset-x-auto md:bottom-auto md:top-1/2 md:w-[26rem] md:-translate-y-1/2 lg:w-[28rem]",
-        chapter.side === "left" ? "md:left-8 lg:left-[max(2rem,calc((100vw-88rem)/2+2rem))]" : "md:right-24 lg:right-[max(6rem,calc((100vw-88rem)/2+6rem))]",
+        "pointer-events-none absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto max-w-xl wide:inset-x-auto wide:bottom-0 wide:top-[4.5rem] wide:flex wide:w-[26rem] wide:items-center wide:lg:w-[28rem]",
+        chapter.side === "left" ? "wide:left-8 wide:lg:left-[max(2rem,calc((100vw-88rem)/2+2rem))]" : "wide:right-24 wide:lg:right-[max(6rem,calc((100vw-88rem)/2+2rem))]",
       )}
     >
-      <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/[0.86] p-6 shadow-[0_24px_60px_-20px_rgba(8,40,24,0.35)] backdrop-blur-xl sm:p-7">
+      <motion.div style={style} className="relative w-full overflow-hidden rounded-3xl border border-white/60 bg-white/[0.86] p-6 shadow-[0_24px_60px_-20px_rgba(8,40,24,0.35)] backdrop-blur-xl sm:p-7">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy-700 via-ocean-500 to-emerald-500" />
         <div className="flex items-center justify-between gap-4">
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ocean-700">
@@ -164,8 +166,8 @@ function ChapterCard({ chapter, progress }: { chapter: Chapter; progress: Motion
             ))}
           </dl>
         )}
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -176,9 +178,9 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
   const pointerEvents = useTransform(opacity, (o) => (o > 0.5 ? "auto" : "none"));
   return (
     <motion.div style={{ opacity, y, pointerEvents }} className="absolute inset-0 z-20">
-      {/* readability wash behind the copy */}
-      <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-white/95 via-white/75 to-transparent md:inset-y-0 md:left-0 md:right-auto md:h-auto md:w-[62%] md:bg-gradient-to-r md:from-white/[0.97] md:via-white/80 md:to-transparent" />
-      <div className="container-wide relative flex h-full flex-col pt-24 md:justify-center md:pt-16">
+      {/* readability wash behind the copy; runs past the bottom, as the whole block drifts up 60px */}
+      <div className="absolute inset-x-0 top-0 h-[66%] bg-gradient-to-b from-white/95 via-white/80 via-60% to-transparent wide:-bottom-16 wide:left-0 wide:right-auto wide:h-auto wide:w-[62%] wide:bg-gradient-to-r wide:from-white/[0.97] wide:via-white/[0.84] wide:via-60% wide:to-transparent" />
+      <div className="container-wide relative flex h-full flex-col pt-24 wide:justify-center wide:pt-16">
         <div className="max-w-xl lg:max-w-2xl">
           <motion.span
             initial={{ opacity: 0, y: 12 }}
@@ -371,11 +373,13 @@ export function Journey() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const reduced = useReducedMotion();
   const [webgl, setWebgl] = useState<boolean | null>(null);
-  const [ready, setReady] = useState(false);
   const [inView, setInView] = useState(true);
 
+  // Fetch the 3D code straight away, but leave building the scene until the entry splash is
+  // lifting: it needs the main thread and GPU, and would stall the logo animation.
   useEffect(() => {
-    setWebgl(hasWebGL());
+    void import("./scene");
+    return afterSplash(() => setWebgl(hasWebGL()));
   }, []);
 
   useEffect(() => {
@@ -391,23 +395,22 @@ export function Journey() {
   return (
     <section id="journey" ref={ref} aria-label="From Halvad to the world" className="relative h-[600vh] bg-[#eaf3f8] md:h-[700vh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* sky poster shown until the 3D scene is ready (and as the no-WebGL fallback) */}
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-700",
-            ready ? "opacity-0" : "opacity-100",
-          )}
-          aria-hidden
-        >
-          <div className="absolute inset-0 bg-gradient-to-b from-[#9fcdef] via-[#d8ebf7] to-[#f7ead7]" />
-          <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-[#a9c784] to-[#86ad62]" />
-          {webgl === false && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/images/hero-bg.jpeg" alt="" className="absolute inset-0 size-full object-cover opacity-60" />
-          )}
+        {/* Still of the opening 3D frame: the scene fades in over it once drawn, and without WebGL it
+            simply stays. Cropped around the camera's subject (sx 0.17 / sy -0.2 at p = 0 in
+            timeline.ts), so the two line up. Re-capture both files if the opening shot changes. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#9fcdef] via-[#d8ebf7] to-[#f7ead7]" aria-hidden>
+          <picture>
+            <source media="(max-aspect-ratio: 21/20)" srcSet="/images/journey/opening-tall.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/journey/opening-wide.webp"
+              alt=""
+              className="absolute inset-0 size-full object-cover object-[67%_50%] [@media(max-aspect-ratio:21/20)]:object-[50%_70%]"
+            />
+          </picture>
         </div>
 
-        {webgl && <Scene progress={scrollYProgress} active={inView} calm={!!reduced} onReady={() => setReady(true)} />}
+        {webgl && <Scene progress={scrollYProgress} active={inView} calm={!!reduced} />}
         {/* soft lens vignette (CSS — costs nothing on the GPU) */}
         <div
           aria-hidden

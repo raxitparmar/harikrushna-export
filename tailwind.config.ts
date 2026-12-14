@@ -200,6 +200,11 @@ const config: Config = {
     plugin(({ addVariant }) => {
       addVariant("on-photo", 'body:has([data-hero="dark"]) [data-nav-solid="false"] &');
     }),
+    // `wide:` — room for the journey caption beside the 3D subject. Upright tablets are wide enough
+    // for `md:` but frame the scene like a phone does (see `wide` in journey/scene.tsx).
+    plugin(({ addVariant }) => {
+      addVariant("wide", "@media (min-width: 768px) and (min-aspect-ratio: 21/20)");
+    }),
   ],
 };
 

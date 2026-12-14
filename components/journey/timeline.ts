@@ -118,13 +118,16 @@ export type JourneyState = {
   ship: { x: number; y: number; z: number; yaw: number; roll: number; pitch: number; speed: number };
   plane: { x: number; y: number; z: number; visible: boolean; bank: number; yaw: number };
   sunset: number; // 0 → 1 warms the light towards the end
+  dusk: number; // 0 → 1 golden hour of the last chapter
   /** Unit vector towards the sun: late afternoon behind the truck, swinging ahead of the ship at sea. */
   sun: [number, number, number];
 };
 
 // late-afternoon key light from behind the truck: long shadows fall forward onto the road
-const SUN_DAY: Vec3 = [-0.72, 0.5, 0.42];
+export const SUN_DAY: Vec3 = [-0.72, 0.5, 0.42];
 const SUN_EVENING: Vec3 = [0.55, 0.3, -0.78];
+// the last chapter: sun just above the horizon, ahead of the ship and inside the frame
+export const SUN_DUSK: Vec3 = [0.655, 0.105, -0.755];
 
 export const DOOR_OPEN = 1.95;
 
@@ -137,7 +140,7 @@ export function createState(): JourneyState {
     trolleyZ: 0, spreaderY: SPREADER_PARK_Y,
     ship: { x: PORT_X, y: SEA_Y, z: BERTH_Z, yaw: 0, roll: 0, pitch: 0, speed: 0 },
     plane: { x: 0, y: 60, z: 0, visible: false, bank: 0, yaw: 0 },
-    sunset: 0,
+    sunset: 0, dusk: 0,
     sun: [...SUN_DAY],
   };
 }
@@ -242,8 +245,8 @@ export function computeState(s: JourneyState, p: number, time: number, calm: boo
   // --- cargo plane crosses the sky over the ship
   const pl = seg(p, ...PHASE.plane);
   s.plane.visible = pl > 0 && pl < 1;
-  // flies across in front of the sea-side camera, ~150 m out, relative to the ship
-  const A: Vec3 = [140, 30, -80], B: Vec3 = [0, 36, 140];
+  // crosses above the ship as the sea-side camera (p ≈ 0.8) sees it, ~190 m out, heading the same way
+  const A: Vec3 = [-28, 36, 168], B: Vec3 = [172, 45, 10];
   s.plane.x = s.ship.x + lerp(A[0], B[0], pl);
   s.plane.y = SEA_Y + lerp(A[1], B[1], pl);
   s.plane.z = s.ship.z + lerp(A[2], B[2], pl);
@@ -252,9 +255,10 @@ export function computeState(s: JourneyState, p: number, time: number, calm: boo
 
   s.sunset = smooth(seg(p, 0.6, 1));
   const k = smoother(seg(p, 0.6, 0.72));
+  const dusk = (s.dusk = smoother(seg(p, 0.79, 0.91)));
   let len = 0;
   for (let i = 0; i < 3; i++) {
-    s.sun[i] = lerp(SUN_DAY[i], SUN_EVENING[i], k);
+    s.sun[i] = lerp(lerp(SUN_DAY[i], SUN_EVENING[i], k), SUN_DUSK[i], dusk);
     len += s.sun[i] * s.sun[i];
   }
   len = Math.sqrt(len);
@@ -273,27 +277,38 @@ type CamKey = {
   sx: number;
   /** Vertical shift on portrait screens (+ = subject higher, leaving room for a caption below). */
   sy: number;
+  /** Portrait framing where the wide shot would push the subject out of a narrow frame. */
+  tall?: { pos: (s: JourneyState) => Vec3; target: (s: JourneyState) => Vec3 };
 };
 
 const T = (s: JourneyState) => s.truckX;
 const S = (s: JourneyState) => s.ship;
+const C = (s: JourneyState) => s.container;
 
 export const CAMERA_KEYS: CamKey[] = [
   { p: 0, pos: (s) => [T(s) + 13, 7.2, 31], target: (s) => [T(s) + 2.2, 2.6, 0], sx: 0.17, sy: -0.2 },
   { p: 0.055, pos: (s) => [T(s) + 9, 6.2, 27], target: (s) => [T(s) + 0.5, 2.4, 0], sx: 0.16, sy: -0.16 },
   { p: 0.12, pos: (s) => [T(s) - 19, 5.2, 13], target: (s) => [T(s) - 8.5, 1.6, -0.6], sx: -0.18, sy: 0.14 },
   { p: 0.185, pos: (s) => [T(s) - 15, 4.4, 15], target: (s) => [T(s) - 3, 2, 0], sx: -0.14, sy: 0.14 },
-  { p: 0.26, pos: (s) => [T(s) + 21, 2.3, 13], target: (s) => [T(s) + 3, 2.4, 0], sx: 0.16, sy: 0.14 },
-  { p: 0.33, pos: (s) => [T(s) + 4, 3.2, 19], target: (s) => [T(s) + 3, 2.3, 0], sx: -0.16, sy: 0.14 },
-  { p: 0.42, pos: (s) => [T(s) - 6, 15, 34], target: (s) => [T(s) + 20, 2.5, -4], sx: -0.16, sy: 0.14 },
-  { p: 0.49, pos: () => [PORT_X - 46, 13, 32], target: () => [PORT_X + 2, 6, -6], sx: 0.16, sy: 0.16 },
-  { p: 0.56, pos: () => [PORT_X - 62, 30, 44], target: () => [PORT_X + 2, 13, -12], sx: 0.17, sy: 0.16 },
-  { p: 0.625, pos: () => [PORT_X - 44, 28, 22], target: () => [PORT_X + 4, 10, -19], sx: 0.15, sy: 0.16 },
+  { p: 0.26, pos: (s) => [T(s) + 22.5, 2.8, 17], target: (s) => [T(s) + 3, 2.4, 0], sx: 0.14, sy: 0.14 },
+  { p: 0.3, pos: (s) => [T(s) + 17, 3, 22], target: (s) => [T(s) + 2.5, 2.4, 0], sx: 0.14, sy: 0.14 },
+  { p: 0.355, pos: (s) => [T(s) + 2, 3.8, 24], target: (s) => [T(s) + 2, 2.5, 0], sx: -0.19, sy: 0.14 },
+  { p: 0.42, pos: (s) => [T(s) - 13, 9.5, 29], target: (s) => [T(s) + 7, 3.4, -4], sx: -0.16, sy: 0.14 },
+  { p: 0.49, pos: () => [PORT_X - 36, 10, 28], target: () => [PORT_X + 1, 5.5, -4], sx: 0.16, sy: 0.16 },
+  // the crane: the camera rises with our container and follows it over to the ship
+  { p: 0.53, pos: () => [PORT_X - 37, 17, 31], target: (s) => [PORT_X, 2 + C(s).y * 0.8, C(s).z * 0.6 - 3], sx: 0.17, sy: 0.16 },
+  { p: 0.578, pos: () => [PORT_X - 40, 26, 27], target: (s) => [PORT_X, C(s).y - 2, C(s).z * 0.85 - 2], sx: 0.17, sy: 0.16 },
+  { p: 0.625, pos: () => [PORT_X - 44, 29, 20], target: () => [PORT_X + 3, 11, -19], sx: 0.15, sy: 0.16 },
   { p: 0.665, pos: () => [PORT_X - 50, 46, -6], target: () => [PORT_X + 6, 6, -24], sx: 0, sy: 0.16 },
-  { p: 0.72, pos: (s) => [S(s).x - 34, 13, S(s).z - 42], target: (s) => [S(s).x + 4, 6, S(s).z], sx: -0.15, sy: 0.16 },
-  { p: 0.8, pos: (s) => [S(s).x - 50, 20, S(s).z - 56], target: (s) => [S(s).x - 6, 10, S(s).z], sx: -0.17, sy: 0.16 },
-  { p: 0.9, pos: (s) => [S(s).x - 78, 30, S(s).z - 12], target: (s) => [S(s).x + 40, 12, S(s).z - 30], sx: 0, sy: 0.12 },
-  { p: 1, pos: (s) => [S(s).x - 92, 40, S(s).z + 12], target: (s) => [S(s).x + 70, 16, S(s).z - 58], sx: 0, sy: 0.12 },
+  { p: 0.72, pos: (s) => [S(s).x - 34, 13, S(s).z - 42], target: (s) => [S(s).x + 4, 7, S(s).z], sx: -0.15, sy: 0.16 },
+  { p: 0.8, pos: (s) => [S(s).x - 56, 21, S(s).z - 64], target: (s) => [S(s).x - 6, 16, S(s).z], sx: -0.17, sy: 0.16 },
+  // sweep across the wake, then let the ship sail off into the sunset (sun left, ship right)
+  { p: 0.86, pos: (s) => [S(s).x - 108, 19, S(s).z - 18], target: (s) => [S(s).x + 6, 15, S(s).z - 12], sx: 0, sy: 0.04,
+    tall: { pos: (s) => [S(s).x - 92, 20, S(s).z + 6], target: (s) => [S(s).x, 14, S(s).z - 4] } },
+  { p: 0.915, pos: (s) => [S(s).x - 142, 15, S(s).z + 30], target: (s) => [S(s).x + 38, 28, S(s).z - 58], sx: 0, sy: -0.1,
+    tall: { pos: (s) => [S(s).x - 51, 27, S(s).z + 51], target: (s) => [S(s).x - 4, 27, S(s).z - 4] } },
+  { p: 1, pos: (s) => [S(s).x - 158, 19, S(s).z + 34], target: (s) => [S(s).x + 22, 32, S(s).z - 54], sx: 0, sy: -0.1,
+    tall: { pos: (s) => [S(s).x - 57, 30, S(s).z + 58], target: (s) => [S(s).x - 4, 30, S(s).z - 4] } },
 ];
 
 export type CameraFrame = { pos: Vec3; target: Vec3; sx: number; sy: number };
@@ -304,7 +319,7 @@ function cr(p0: number, p1: number, p2: number, p3: number, t: number) {
   return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
 }
 
-export function cameraAt(p: number, s: JourneyState, out: CameraFrame): CameraFrame {
+export function cameraAt(p: number, s: JourneyState, out: CameraFrame, tall = false): CameraFrame {
   const keys = CAMERA_KEYS;
   const last = keys.length - 1;
   let i = 0;
@@ -313,8 +328,9 @@ export function cameraAt(p: number, s: JourneyState, out: CameraFrame): CameraFr
   let t = seg(p, k1.p, k2.p);
   // start from rest so the hero frame holds still at the very top of the page
   if (i === 0) t = smooth(t * 0.5) * 2;
-  const P = [k0.pos(s), k1.pos(s), k2.pos(s), k3.pos(s)];
-  const Q = [k0.target(s), k1.target(s), k2.target(s), k3.target(s)];
+  const shot = (k: CamKey) => (tall && k.tall) || k;
+  const P = [k0, k1, k2, k3].map((k) => shot(k).pos(s));
+  const Q = [k0, k1, k2, k3].map((k) => shot(k).target(s));
   for (let k = 0; k < 3; k++) {
     out.pos[k] = cr(P[0][k], P[1][k], P[2][k], P[3][k], t);
     out.target[k] = cr(Q[0][k], Q[1][k], Q[2][k], Q[3][k], t);
