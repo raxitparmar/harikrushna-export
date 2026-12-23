@@ -16,6 +16,7 @@ export function SectionHeading({
   align = "left",
   className,
   eyebrowIcon,
+  as: Heading = "h2",
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -24,6 +25,8 @@ export function SectionHeading({
   align?: "center" | "left";
   className?: string;
   eyebrowIcon?: ReactNode;
+  /** "h1" when the heading opens a page that has no banner. */
+  as?: "h1" | "h2";
 }) {
   const center = align === "center";
 
@@ -44,9 +47,9 @@ export function SectionHeading({
         </Reveal>
       )}
       <Reveal variant="up" delay={0.05}>
-        <h2 className="text-balance font-display text-[2rem]/[1.12] font-semibold tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]/[1.1] lg:text-[2.875rem]/[1.1]">
+        <Heading className="text-balance font-display text-[2rem]/[1.12] font-semibold tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]/[1.1] lg:text-[2.875rem]/[1.1]">
           {title}
-        </h2>
+        </Heading>
       </Reveal>
       {description && (
         <Reveal variant="up" delay={0.1}>

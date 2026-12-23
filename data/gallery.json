@@ -3,6 +3,8 @@
   { "id": "g2", "src": "/images/gallery/gallery-3.webp", "alt": "Grocery and FMCG cargo packed inside an export container", "category": "Shipments", "span": "tall" },
   { "id": "g3", "src": "/images/gallery/gallery-2.webp", "alt": "Consignment being stuffed into an export container", "category": "Shipments", "span": "normal" },
   { "id": "g4", "src": "/images/gallery/gallery-5.webp", "alt": "Cartons and sacks stacked inside a shipping container", "category": "Shipments", "span": "tall" },
+  { "id": "g7", "src": "/images/gallery/gallery-7.webp", "alt": "30 kg pulses bags packed in Harikrushna Exports branded sacks, marked Product of India", "category": "Shipments", "span": "wide" },
   { "id": "g5", "src": "/images/gallery/gallery-4.webp", "alt": "Branded groceries and food cartons loaded for export", "category": "Shipments", "span": "normal" },
+  { "id": "g8", "src": "/images/gallery/gallery-8.webp", "alt": "Mixed consignment of sacks, branded food packs and cartons loaded in a container", "category": "Shipments", "span": "tall" },
   { "id": "g6", "src": "/images/gallery/gallery-6.webp", "alt": "Sacks of produce and branded packs loaded for shipment", "category": "Shipments", "span": "tall" }
 ]
