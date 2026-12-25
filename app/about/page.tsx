@@ -13,7 +13,6 @@ import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ValueProps } from "@/components/sections/value-props";
 import { StatsBand } from "@/components/sections/stats-band";
 import { MilestoneTimeline } from "@/components/sections/milestone-timeline";
-import { CtaBand } from "@/components/sections/cta-band";
 import { DashedLine, TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
@@ -159,7 +158,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 5) Founder's message */}
+      {/* 5) Stats — placed before the founder section so the page ends on white,
+          not dark green running straight into the dark footer */}
+      <StatsBand stats={company.stats as Stat[]} tone="dark" />
+
+      {/* 6) Founder's message */}
       <section className="section-padding">
         <div className="container-wide">
           <Reveal variant="up">
@@ -200,12 +203,6 @@ export default function AboutPage() {
           </Reveal>
         </div>
       </section>
-
-      {/* 6) Stats */}
-      <StatsBand stats={company.stats as Stat[]} tone="dark" />
-
-      {/* 7) CTA */}
-      <CtaBand />
     </>
   );
 }

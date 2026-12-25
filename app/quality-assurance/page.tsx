@@ -20,7 +20,6 @@ import { SectionHeading } from "@/components/common/section-heading";
 import { PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ValueProps } from "@/components/sections/value-props";
-import { CtaBand } from "@/components/sections/cta-band";
 import { pageMetadata } from "@/lib/seo";
 import { CardIndex, FeatureCard } from "@/components/common/feature-card";
 import { TINT_BG } from "@/components/home/primitives";
@@ -252,8 +251,6 @@ export default function QualityAssurancePage() {
           </Reveal>
         </div>
       </section>
-
-      <CtaBand />
     </>
   );
 }

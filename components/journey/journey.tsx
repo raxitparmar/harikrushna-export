@@ -124,7 +124,7 @@ function ChapterCard({ chapter, progress }: { chapter: Chapter; progress: Motion
     // framer writes the whole transform, so a translate utility on the same element would be lost.
     <div
       className={cn(
-        "pointer-events-none absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto max-w-xl wide:inset-x-auto wide:bottom-0 wide:top-[4.5rem] wide:flex wide:w-[26rem] wide:items-center wide:lg:w-[28rem]",
+        "pointer-events-none absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto max-w-xl wide:inset-x-auto wide:bottom-0 wide:top-16 wide:lg:top-20 wide:flex wide:w-[26rem] wide:items-center wide:lg:w-[28rem]",
         chapter.side === "left" ? "wide:left-8 wide:lg:left-[max(2rem,calc((100vw-88rem)/2+2rem))]" : "wide:right-24 wide:lg:right-[max(6rem,calc((100vw-88rem)/2+2rem))]",
       )}
     >
@@ -178,9 +178,10 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
   const pointerEvents = useTransform(opacity, (o) => (o > 0.5 ? "auto" : "none"));
   return (
     <motion.div style={{ opacity, y, pointerEvents }} className="absolute inset-0 z-20">
-      {/* readability wash behind the copy; runs past the bottom, as the whole block drifts up 60px */}
-      <div className="absolute inset-x-0 top-0 h-[66%] bg-gradient-to-b from-white/95 via-white/80 via-60% to-transparent wide:-bottom-16 wide:left-0 wide:right-auto wide:h-auto wide:w-[62%] wide:bg-gradient-to-r wide:from-white/[0.97] wide:via-white/[0.84] wide:via-60% wide:to-transparent" />
-      <div className="container-wide relative flex h-full flex-col pt-24 wide:justify-center wide:pt-16">
+      {/* readability wash behind the copy; runs past the bottom, as the whole block drifts up 60px.
+          Kept as light as the text allows, so the scene isn't veiled. */}
+      <div className="absolute inset-x-0 top-0 h-[66%] bg-gradient-to-b from-white/90 via-white/75 via-55% to-transparent wide:-bottom-16 wide:left-0 wide:right-auto wide:h-auto wide:w-[60%] wide:bg-gradient-to-r wide:from-white/[0.92] wide:via-white/[0.68] wide:via-50% wide:to-transparent" />
+      <div className="container-wide relative flex h-full flex-col pt-[6.5rem] wide:justify-center wide:pt-20 wide:lg:pt-28 short:!pt-24">
         <div className="max-w-xl lg:max-w-2xl">
           <motion.span
             initial={{ opacity: 0, y: 12 }}
@@ -195,7 +196,7 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.18 }}
-            className="mt-4 font-display text-[2.35rem]/[1.1] font-semibold tracking-tight text-foreground sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-[4.15rem]/[1.1]"
+            className="mt-4 font-display text-[2.35rem]/[1.1] font-semibold tracking-tight text-foreground sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-[4.15rem]/[1.1] short:!text-[3.5rem]/[1.08]"
           >
             Nurtured by Nature,
             <br className="hidden sm:block" /> Delivered to the <span className="text-gradient">World.</span>
@@ -204,7 +205,7 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.26 }}
-            className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg short:!mt-4"
           >
             Bringing the finest flavors, rich heritage, and premium agricultural produce of India straight to your
             doorstep—with unmatched quality and global trust.
@@ -213,7 +214,7 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.34 }}
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center short:!mt-6"
           >
             <Button asChild variant="ocean" size="lg" className="w-full sm:w-auto">
               <Link href="/products">
@@ -232,7 +233,7 @@ function HeroCopy({ progress }: { progress: MotionValue<number> }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.42 }}
-            className="mt-9 hidden gap-6 sm:grid sm:grid-cols-3"
+            className="mt-9 hidden gap-6 sm:grid sm:grid-cols-3 short:!mt-6"
           >
             {highlights.map((item) => (
               <li key={item.title}>

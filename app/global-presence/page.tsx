@@ -32,7 +32,6 @@ import { PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { StatsBand } from "@/components/sections/stats-band";
 import { WorldMap } from "@/components/sections/world-map";
-import { CtaBand } from "@/components/sections/cta-band";
 import { CardIndex, FeatureCard } from "@/components/common/feature-card";
 import { TINT_BG } from "@/components/home/primitives";
 
@@ -389,8 +388,6 @@ export default function GlobalPresencePage() {
           </Reveal>
         </div>
       </section>
-
-      <CtaBand />
     </>
   );
 }

@@ -205,6 +205,12 @@ const config: Config = {
     plugin(({ addVariant }) => {
       addVariant("wide", "@media (min-width: 768px) and (min-aspect-ratio: 21/20)");
     }),
+    // `short:` — landscape screens with little height (e.g. 1366×768 laptops) where the home hero
+    // copy must tighten to fit under the tall navbar. Plugin variants are emitted before the
+    // breakpoints, so use it with `!` (e.g. `short:!mt-6`) to beat `lg:` values.
+    plugin(({ addVariant }) => {
+      addVariant("short", "@media (min-width: 768px) and (max-height: 720px)");
+    }),
   ],
 };
 

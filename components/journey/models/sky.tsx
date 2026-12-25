@@ -87,6 +87,8 @@ function makePhotoSky() {
         day = mix( day, day * vec3( 1.04, 0.97, 0.90 ), uSunset );
         vec3 dusk = mix( texture2D( uDuskSky, vec2( u + uYaw.y, v ) ).rgb, vec3( 0.56, 0.62, 0.71 ), top );
         vec3 sky = mix( day, dusk, uDusk );
+        // a touch more colour, in step with the grade on the lit scene (scene.tsx)
+        sky = mix( vec3( dot( sky, vec3( 0.2126, 0.7152, 0.0722 ) ) ), sky, 1.1 );
         gl_FragColor = vec4( mix( sky, haze, 1.0 - smoothstep( -0.2, mix( 4.0, 2.6, uDusk ), elevation ) ), 1.0 );
       }`,
     side: THREE.BackSide,

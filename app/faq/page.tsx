@@ -9,10 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/reveal";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { FaqSection } from "@/components/sections/faq-section";
-import { CtaBand } from "@/components/sections/cta-band";
 import { TINT_BG } from "@/components/home/primitives";
-import { IMG, img } from "@/lib/images";
-import { HeroChip, PageHero } from "@/components/common/page-hero";
+import { SectionHeading } from "@/components/common/section-heading";
 
 export const metadata = pageMetadata({
   title: "FAQ",
@@ -21,7 +19,6 @@ export const metadata = pageMetadata({
   path: "/faq",
 });
 
-const categoryCount = new Set((faqs as FaqItem[]).map((f) => f.category)).size;
 const waLink = `https://wa.me/${company.contact.whatsapp}`;
 
 export default function FaqPage() {
@@ -34,24 +31,17 @@ export default function FaqPage() {
         ]}
       />
 
-      <PageHero
-        eyebrow="Help Center"
-        title="Frequently asked questions"
-        description="Everything importers, distributors and retail buyers need to know before the first container ships — from product grades and MOQs to Incoterms, payment terms and export documentation."
-        crumbs={[{ label: "FAQ" }]}
-        image={img(IMG.containerShip, 2000)}
-        imageAlt="Aerial view of a container port with ships and cranes"
-      >
-        <div className="flex flex-wrap gap-2.5">
-          <HeroChip>{faqs.length} answers</HeroChip>
-          <HeroChip>{categoryCount} topics covered</HeroChip>
-          <HeroChip>Export desk replies within 1 business day</HeroChip>
-        </div>
-      </PageHero>
-
-      {/* FAQ list */}
-      <section className="section-padding">
+      {/* No banner here (like the gallery): a plain heading under the navbar, then straight
+          into the questions. Without a `data-hero` element the navbar keeps its dark type. */}
+      <section className="pb-20 pt-28 md:pb-24 md:pt-32 lg:pb-28 lg:pt-40">
         <div className="container-wide">
+          <SectionHeading
+            as="h1"
+            eyebrow="Help Center"
+            title="Frequently asked questions"
+            description="Everything importers, distributors and retail buyers need to know before the first container ships — from product grades and MOQs to Incoterms, payment terms and export documentation."
+            className="mb-10 md:mb-12"
+          />
           <FaqSection faqs={faqs as FaqItem[]} />
         </div>
       </section>
@@ -150,8 +140,6 @@ export default function FaqPage() {
           </Reveal>
         </div>
       </section>
-
-      <CtaBand />
     </>
   );
 }

@@ -24,7 +24,6 @@ import { SectionHeading } from "@/components/common/section-heading";
 import { HeroChip, PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { ProcessTimeline } from "@/components/sections/process-timeline";
-import { CtaBand } from "@/components/sections/cta-band";
 import { CardIndex, CardTag, FeatureCard } from "@/components/common/feature-card";
 import { TINT_BG } from "@/components/home/primitives";
 
@@ -269,8 +268,6 @@ export default function ExportProcessPage() {
           </div>
         </div>
       </section>
-
-      <CtaBand primaryLabel="Start an Inquiry" primaryHref="/contact?type=quote" />
     </>
   );
 }

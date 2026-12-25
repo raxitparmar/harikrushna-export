@@ -67,68 +67,80 @@ export function Navbar() {
         solid && (mobileOpen ? "bg-background" : "bg-background/80"),
       )}
     >
-      <nav className="container-wide flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
-        <Logo />
+      {/* Tall with a big logo at the top of the page; slims down (logo too) once scrolled. */}
+      <nav
+        className={cn(
+          "container-wide flex items-center justify-between gap-4 transition-[height] duration-300 ease-out",
+          solid ? "h-16 lg:h-20" : "h-20 lg:h-28",
+        )}
+      >
+        <Logo
+          height={76}
+          imgClassName={cn(
+            "transition-[height] duration-300 ease-out",
+            solid ? "h-11 lg:h-[54px]" : "h-[54px] lg:h-[76px]",
+          )}
+        />
 
-        {/* Desktop nav */}
-        <ul className="hidden items-center gap-1 lg:flex">
-          {mainNav.map((item) => (
-            <li
-              key={item.label}
-              className="relative"
-              onMouseEnter={() => item.children && openWith(item.label)}
-              onMouseLeave={scheduleClose}
-            >
-              {item.children ? (
-                <>
-                  <button
+        <div className="flex items-center gap-2 lg:gap-6">
+          {/* Desktop nav */}
+          <ul className="hidden items-center gap-0.5 lg:flex">
+            {mainNav.map((item) => (
+              <li
+                key={item.label}
+                className="relative"
+                onMouseEnter={() => item.children && openWith(item.label)}
+                onMouseLeave={scheduleClose}
+              >
+                {item.children ? (
+                  <>
+                    <button
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-[15px] py-2.5 text-[15.5px] font-medium transition-colors",
+                        openMenu === item.label || isActive(item.href)
+                          ? "text-foreground on-photo:text-white"
+                          : "text-foreground/70 hover:text-foreground on-photo:text-white/80 on-photo:hover:text-white",
+                      )}
+                      aria-expanded={openMenu === item.label}
+                    >
+                      {item.label}
+                      <ChevronDown
+                        className={cn(
+                          "size-3.5 transition-transform duration-300",
+                          openMenu === item.label && "rotate-180",
+                        )}
+                      />
+                    </button>
+                    <MegaMenu
+                      item={item}
+                      open={openMenu === item.label}
+                      onEnter={() => openWith(item.label)}
+                      onLeave={scheduleClose}
+                    />
+                  </>
+                ) : (
+                  <Link
+                    href={item.href}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                      openMenu === item.label || isActive(item.href)
+                      "relative inline-flex items-center rounded-full px-[15px] py-2.5 text-[15.5px] font-medium transition-colors",
+                      isActive(item.href)
                         ? "text-foreground on-photo:text-white"
                         : "text-foreground/70 hover:text-foreground on-photo:text-white/80 on-photo:hover:text-white",
                     )}
-                    aria-expanded={openMenu === item.label}
                   >
                     {item.label}
-                    <ChevronDown
-                      className={cn(
-                        "size-3.5 transition-transform duration-300",
-                        openMenu === item.label && "rotate-180",
-                      )}
-                    />
-                  </button>
-                  <MegaMenu
-                    item={item}
-                    open={openMenu === item.label}
-                    onEnter={() => openWith(item.label)}
-                    onLeave={scheduleClose}
-                  />
-                </>
-              ) : (
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "relative inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                    isActive(item.href)
-                      ? "text-foreground on-photo:text-white"
-                      : "text-foreground/70 hover:text-foreground on-photo:text-white/80 on-photo:hover:text-white",
-                  )}
-                >
-                  {item.label}
-                  {isActive(item.href) && (
-                    <motion.span
-                      layoutId="nav-active"
-                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-ocean on-photo:bg-emerald-400"
-                    />
-                  )}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
+                    {isActive(item.href) && (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-ocean on-photo:bg-emerald-400"
+                      />
+                    )}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        <div className="flex items-center gap-2">
           <Button
             asChild
             variant="default"
@@ -171,13 +183,15 @@ function MegaMenu({
     <AnimatePresence>
       {open && item.children && (
         <motion.div
-          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 8, scale: 0.98 }}
+          // centred under its menu item via x: "-50%" — a Tailwind translate class would be
+          // overwritten by the transform framer-motion writes for y/scale
+          initial={{ opacity: 0, x: "-50%", y: 10, scale: 0.98 }}
+          animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
+          exit={{ opacity: 0, x: "-50%", y: 8, scale: 0.98 }}
           transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
           onMouseEnter={onEnter}
           onMouseLeave={onLeave}
-          className="absolute left-1/2 top-full z-50 w-[34rem] -translate-x-1/2 pt-3"
+          className="absolute left-1/2 top-full z-50 w-[34rem] pt-3"
         >
           <div className="overflow-hidden rounded-2xl border border-border bg-popover p-2 shadow-elevated">
             <div className="grid grid-cols-2 gap-1">

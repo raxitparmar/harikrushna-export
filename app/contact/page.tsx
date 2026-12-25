@@ -17,7 +17,6 @@ import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { IMG, img } from "@/lib/images";
 import { HeroChip, PageHero } from "@/components/common/page-hero";
 import { ContactForm } from "@/components/sections/contact-form";
-import { CtaBand } from "@/components/sections/cta-band";
 import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
@@ -243,15 +242,6 @@ export default async function ContactPage({
           </Reveal>
         </div>
       </section>
-
-      <CtaBand
-        title="Prefer to skip the form?"
-        description="Message our export desk on WhatsApp for the fastest reply, or email our sales team directly for pricing and samples."
-        primaryLabel="Chat on WhatsApp"
-        primaryHref={`https://wa.me/${contact.whatsapp}`}
-        secondaryLabel="Browse Products"
-        secondaryHref="/products"
-      />
     </>
   );
 }

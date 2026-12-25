@@ -28,7 +28,6 @@ import { ValueProps } from "@/components/sections/value-props";
 import { StatsBand } from "@/components/sections/stats-band";
 import { Services } from "@/components/sections/services";
 import { LogoMarquee } from "@/components/sections/logo-marquee";
-import { CtaBand } from "@/components/sections/cta-band";
 import { CardIndex, FeatureCard } from "@/components/common/feature-card";
 import { TINT_BG } from "@/components/home/primitives";
 
@@ -290,9 +289,6 @@ export default function WhyChooseUsPage() {
         logos={authorities as Authority[]}
         label="Registered & recognised by India's leading export & trade authorities"
       />
-
-      {/* 7. Conversion */}
-      <CtaBand />
     </>
   );
 }

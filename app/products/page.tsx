@@ -16,7 +16,6 @@ import { Icon } from "@/components/common/icon";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { PageHero } from "@/components/common/page-hero";
 import { ProductExplorer } from "@/components/sections/product-explorer";
-import { CtaBand } from "@/components/sections/cta-band";
 import { CardIndex, FeatureCard } from "@/components/common/feature-card";
 import { TINT_BG } from "@/components/home/primitives";
 
@@ -216,8 +215,6 @@ export default function ProductsPage() {
           </Reveal>
         </div>
       </section>
-
-      <CtaBand primaryLabel="Request a Quote" primaryHref="/contact?type=quote" />
     </>
   );
 }

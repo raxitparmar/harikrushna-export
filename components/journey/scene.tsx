@@ -18,8 +18,30 @@ import { Ocean, SkyDome, SUN_DIR } from "./models/sky";
 // start fetching with the code itself, while the entry splash is still playing
 if (typeof window !== "undefined") loadPhotos().catch(() => {});
 
+/**
+ * Colour grade, done inside three's tone-mapping step (so it costs no extra render pass): the same
+ * ACES curve as before, then a little more saturation and a gentle S-curve in display space. Without
+ * it the scene read as washed out. The sky photo isn't tone mapped; it gets its own lift in sky.tsx.
+ */
+const GRADE_SATURATION = 1.18;
+const GRADE_CONTRAST = 0.2;
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  "vec3 CustomToneMapping( vec3 color ) { return color; }",
+  /* glsl */ `vec3 CustomToneMapping( vec3 color ) {
+    vec3 c = ACESFilmicToneMapping( color );
+    float luma = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+    c = max( mix( vec3( luma ), c, ${GRADE_SATURATION.toFixed(2)} ), 0.0 );
+    vec3 g = pow( c, vec3( 1.0 / 2.2 ) );
+    g = mix( g, g * g * ( 3.0 - 2.0 * g ), ${GRADE_CONTRAST.toFixed(2)} );
+    return pow( g, vec3( 2.2 ) );
+  }`,
+);
+
 const BASE_FOV = 34;
-const SUN_INTENSITY = 3.5;
+// A strong sun against modest sky fill gives crisp, sunlit contrast; more fill flattens the scene.
+const SUN_INTENSITY = 4;
+const SKY_FILL = 0.14; // hemisphere light
+const ENV_FILL = 0.46; // baked sky environment
 const SUN_DAY = new THREE.Color("#ffe4bd");
 const SUN_EVE = new THREE.Color("#ffb877");
 const SUN_DUSK = new THREE.Color("#ff9d55");
@@ -239,16 +261,16 @@ function Rig({ progress, refs }: { progress: MotionValue<number>; refs: JourneyR
         shadowCam.updateProjectionMatrix();
       }
     }
-    if (hemi.current) hemi.current.intensity = 0.2 - s.sunset * 0.06;
+    if (hemi.current) hemi.current.intensity = SKY_FILL - s.sunset * 0.06;
     // looking into the low sun, the ship shows its shaded side: let the sky fill it
-    scene.environmentIntensity = 0.58 - s.sunset * 0.06 + s.dusk * 0.36;
+    scene.environmentIntensity = ENV_FILL - s.sunset * 0.06 + s.dusk * 0.36;
   }, -1);
 
   const mobile = size.width < 768;
   return (
     <>
       {/* sky + ground fill on top of the baked sky environment */}
-      <hemisphereLight ref={hemi} args={["#dcefff", "#7d8a5a", 0.32]} />
+      <hemisphereLight ref={hemi} args={["#dcefff", "#7d8a5a", SKY_FILL]} />
       <directionalLight
         ref={sun}
         castShadow
@@ -276,7 +298,8 @@ function World({ progress, calm, onReady }: { progress: MotionValue<number>; cal
     <JourneyContext.Provider value={refs}>
       <Rig progress={progress} refs={refs} />
       <AdaptiveResolution />
-      <fog attach="fog" args={["#f7ead7", 170, 980]} />
+      {/* haze starts further out, so the middle distance stays clear */}
+      <fog attach="fog" args={["#f7ead7", 230, 1250]} />
       {built && <WarmUp onDone={onReady} />}
       <Staged onDone={onBuilt}>
         <SkyDome />
@@ -347,7 +370,8 @@ export default function JourneyScene({
       gl={{ antialias: true, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ fov: BASE_FOV, near: 0.5, far: 3000, position: [10, 6, 25] }}
       onCreated={({ gl }) => {
-        gl.toneMappingExposure = 0.92;
+        gl.toneMapping = THREE.CustomToneMapping; // ACES + grade, see GRADE_* above
+        gl.toneMappingExposure = 0.96;
         // reading back every shader log stalls on the GPU; only worth it while developing
         gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       }}

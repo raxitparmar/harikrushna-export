@@ -23,7 +23,6 @@ import { SectionHeading } from "@/components/common/section-heading";
 import { PageHero } from "@/components/common/page-hero";
 import { BreadcrumbJsonLd } from "@/components/common/structured-data";
 import { CertificatesGallery } from "@/components/sections/certificates-gallery";
-import { CtaBand } from "@/components/sections/cta-band";
 import { TINT_BG } from "@/components/home/primitives";
 
 export const metadata = pageMetadata({
@@ -223,8 +222,6 @@ export default function CertificatesPage() {
           </Stagger>
         </div>
       </section>
-
-      <CtaBand />
     </>
   );
 }
